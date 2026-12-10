@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "name": "vibevoice_asr",
+  "version": "0.1.0",
+  "api_version": ">= 0.3.84",
+  "entry": "vibevoice_asr_register",
+  "registration_target": "gufo_vibevoice_asr",
+  "depends": [],
+  "platforms": [
+    "linux"
+  ],
+  "providers": [
+    {
+      "id": "vibevoice-asr",
+      "capability": "speech_recognition",
+      "keys": [
+        "safetensors:vibevoice_asr"
+      ],
+      "model_ids": [
+        "vibevoice-asr"
+      ],
+      "target": "gufo_vibevoice_asr_hip",
+      "entry": "vibevoice_asr_provider_register",
+      "serving": {
+        "hip": true
+      }
+    }
+  ],
+  "targets": {
+    "gufo_vibevoice_asr": {
+      "requires": []
+    },
+    "gufo_vibevoice_asr_hip": {
+      "requires": [
+        "hip",
+        "linux"
+      ]
+    },
+    "vibevoice_contract_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "vibevoice_model_files_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "vibevoice_dflash_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "vibevoice_tokenizer_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "vibevoice_attention_modes_test": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "vibevoice_dflash_runtime_test": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "vibevoice_component_trace": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    }
+  },
+  "packages": [
+    {
+      "pkg_config": "granite-aotriton"
+    }
+  ],
+  "options": [
+    {
+      "name": "--vibevoice-noise-mode",
+      "type": "string",
+      "commands": [
+        "serve asr",
+        "transcribe"
+      ],
+      "providers": [
+        "vibevoice-asr"
+      ],
+      "help": "Acoustic encoder features: mean (default; the official deterministic encoder mean) or sample (the original VAE sampling, seeded by --vibevoice-noise-seed)."
+    },
+    {
+      "name": "--vibevoice-noise-seed",
+      "type": "integer",
+      "commands": [
+        "serve asr",
+        "transcribe"
+      ],
+      "providers": [
+        "vibevoice-asr"
+      ],
+      "help": "Seed for the acoustic VAE sampling of --vibevoice-noise-mode sample (default 0)."
+    },
+    {
+      "name": "--vibevoice-attention-mode",
+      "type": "string",
+      "commands": [
+        "serve asr",
+        "transcribe"
+      ],
+      "providers": [
+        "vibevoice-asr"
+      ],
+      "help": "Decoder attention: aotriton (default; FlashAttention via AOTriton), or the diagnostic eager (BF16 intermediate rounding) and math (FP32 scores) paths."
+    },
+    {
+      "name": "--vibevoice-draft",
+      "type": "string",
+      "commands": [
+        "serve asr",
+        "transcribe"
+      ],
+      "providers": [
+        "vibevoice-asr"
+      ],
+      "help": "Path to the DFlash2 draft (model.safetensors from gufo model install vibevoice-asr, or a checkpoint directory); empty or off disables it. Requires aotriton attention. Every emitted token is verified by the BF16 target."
+    }
+  ],
+  "licenses": [
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE.transformers",
+    "LICENSE.gufo",
+    "LICENSE.granite",
+    "LICENSE.aotriton",
+    "LICENSE.vibevoice",
+    "LICENSE.vibevoice_c"
+  ],
+  "tests": [
+    {
+      "target": "vibevoice_contract_test",
+      "ctest": "vibevoice_asr.contract",
+      "check_pr": true
+    },
+    {
+      "target": "vibevoice_model_files_test",
+      "ctest": "vibevoice_asr.model_files",
+      "check_pr": true
+    },
+    {
+      "target": "vibevoice_dflash_test",
+      "ctest": "vibevoice_asr.dflash",
+      "check_pr": true
+    },
+    {
+      "target": "vibevoice_tokenizer_test",
+      "ctest": "vibevoice_asr.tokenizer"
+    },
+    {
+      "target": "vibevoice_attention_modes_test",
+      "ctest": "vibevoice_asr.attention_modes"
+    }
+  ],
+  "test_labels": [
+    "vibevoice-asr"
+  ],
+  "models": [
+    {
+      "id": "vibevoice-asr",
+      "provider": "vibevoice-asr",
+      "license": "MIT",
+      "description": "Microsoft VibeVoice-ASR (offline, original BF16 tensors): timestamped utterances with anonymous speaker labels and rich events; optional community DFlash2 draft",
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "entry": ".",
+          "source": {
+            "hf": "microsoft/VibeVoice-ASR-HF",
+            "revision": "f22241c2062b3b25272bf117397e03d73381037a"
+          },
+          "include": [
+            "*.safetensors",
+            "model.safetensors.index.json",
+            "config.json",
+            "generation_config.json",
+            "processor_config.json",
+            "preprocessor_config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+            "added_tokens.json",
+            "merges.txt",
+            "vocab.json",
+            "chat_template.jinja",
+            "LICENSE*",
+            "NOTICE*",
+            "README.md"
+          ]
+        },
+        {
+          "role": "draft",
+          "option": "--vibevoice-draft",
+          "install": "default",
+          "entry": "model.safetensors",
+          "source": {
+            "hf": "Ar4ikov/VibeVoice-ASR-DFlash2-Drafter",
+            "revision": "795e2a5df698ecf54b99bd629aca50758d062be9"
+          },
+          "include": [
+            "model.safetensors"
+          ]
+        }
+      ]
+    }
+  ]
+}

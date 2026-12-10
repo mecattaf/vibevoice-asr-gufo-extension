@@ -1,0 +1,452 @@
+{
+ "schema": "vibevoice_asr.dflash-parity.v1",
+ "description": "Plain and drafted decodes of ami-es2004a-overlap (300 s), and of a short and a 75 s boundary input under other_lengths, with the provider's component trace tool (tests/vibevoice/component_trace.cpp): token IDs, multi-row verifier rows against one-row decode, and the plain raw text against the qualified HTTP response.",
+ "receipt": {
+  "schema_version": 1,
+  "phase": "primary",
+  "binary_sha256": "80349f785c71a94fd6c85c60ff4121f5b1ed2891990636751868a72a0519e69d",
+  "source_manifest_sha256": "a551f68d20632c76d2e8a17e0c91c811c76388f715e4056c2a2a4ad62d7ebb43",
+  "helper_sha256": "f1cd364fabeef980151d349b5ab110592d5ce05a1bfb704f26b3873eeb288c03",
+  "target_revision": "f22241c2062b3b25272bf117397e03d73381037a",
+  "draft_revision": "795e2a5df698ecf54b99bd629aca50758d062be9",
+  "draft_model_sha256": "68e8e7471c01ffae182a4578bb7f6abc246ae9293cc3b9d9b74c2cf368f9fbd9",
+  "waveform_sha256": "1c05ab279fc24bcc707909e081f80e5bc0aad7b5dbbfd921aa2416a76b1bc9ed",
+  "prompt_sha256": "8183fa7585602d18cf5f14f07a6efff8bb061d849ec829ebfb5d7077fa2bea26",
+  "jobs": [
+   {
+    "name": "plain",
+    "argv": [
+     "<bench>/vibevoice-port/candidates/r12/source/build-hip/vibevoice_component_trace",
+     "--model",
+     "<bench>/models/vibevoice-asr-hf-reference",
+     "--input",
+     "<bench>/runs/vibevoice-input-overlap-http-r1/input.f32",
+     "--prompt",
+     "<bench>/vibevoice-port/candidates/r12/inputs/overlap300.prompt.u32",
+     "--max-new",
+     "3856",
+     "--context",
+     "73728",
+     "--attention-mode",
+     "aotriton",
+     "--noise-mode",
+     "mean",
+     "--out",
+     "<bench>/runs/vibevoice-dflash-r12-primary-r1/plain"
+    ],
+    "exit_code": 0,
+    "process_wall_seconds": 194.34979100292549
+   },
+   {
+    "name": "rows",
+    "argv": [
+     "<bench>/vibevoice-port/candidates/r12/source/build-hip/vibevoice_component_trace",
+     "--model",
+     "<bench>/models/vibevoice-asr-hf-reference",
+     "--input",
+     "<bench>/runs/vibevoice-input-overlap-http-r1/input.f32",
+     "--prompt",
+     "<bench>/vibevoice-port/candidates/r12/inputs/overlap300.prompt.u32",
+     "--max-new",
+     "3856",
+     "--context",
+     "73728",
+     "--attention-mode",
+     "aotriton",
+     "--noise-mode",
+     "mean",
+     "--out",
+     "<bench>/runs/vibevoice-dflash-r12-primary-r1/rows",
+     "--verify-teacher",
+     "<bench>/runs/vibevoice-dflash-r12-primary-r1/plain/generated.u32"
+    ],
+    "exit_code": 0,
+    "process_wall_seconds": 45.4348795870319
+   },
+   {
+    "name": "draft",
+    "argv": [
+     "<bench>/vibevoice-port/candidates/r12/source/build-hip/vibevoice_component_trace",
+     "--model",
+     "<bench>/models/vibevoice-asr-hf-reference",
+     "--input",
+     "<bench>/runs/vibevoice-input-overlap-http-r1/input.f32",
+     "--prompt",
+     "<bench>/vibevoice-port/candidates/r12/inputs/overlap300.prompt.u32",
+     "--max-new",
+     "3856",
+     "--context",
+     "73728",
+     "--attention-mode",
+     "aotriton",
+     "--noise-mode",
+     "mean",
+     "--out",
+     "<bench>/runs/vibevoice-dflash-r12-primary-r1/draft",
+     "--draft",
+     "<models>/vibevoice-asr-dflash2-bf16-reference"
+    ],
+    "exit_code": 0,
+    "process_wall_seconds": 107.00036425096914
+   }
+  ],
+  "qualified": true,
+  "exact_ids_equal": true,
+  "plain_tokens": 2596,
+  "draft_tokens": 2596,
+  "first_mismatch": null,
+  "plain_ids_sha256": "b467390f77859abc9022b9ae07bd670e19bfc2dd7e163ffb172d2ca07f74c707",
+  "draft_ids_sha256": "b467390f77859abc9022b9ae07bd670e19bfc2dd7e163ffb172d2ca07f74c707",
+  "plain": {
+   "draft_enabled": false,
+   "noise_mode": "mean",
+   "attention_mode": "aotriton",
+   "context": 73728,
+   "draft_cycles": 0,
+   "accepted_draft_tokens": 0,
+   "plain_steps": 0,
+   "generated_tokens": 2596,
+   "draft_load_seconds": 0,
+   "decode_seconds": 183.891910132
+  },
+  "draft": {
+   "draft_enabled": true,
+   "noise_mode": "mean",
+   "attention_mode": "aotriton",
+   "context": 73728,
+   "draft_cycles": 445,
+   "accepted_draft_tokens": 2150,
+   "plain_steps": 0,
+   "generated_tokens": 2596,
+   "draft_load_seconds": 0.352133778,
+   "decode_seconds": 89.645670181
+  },
+  "generation_speed_ratio": 2.0513194866044415
+ },
+ "target_row_parity": [
+  {
+   "rows": 1,
+   "bitwise_equal": true
+  },
+  {
+   "rows": 2,
+   "bitwise_equal": true
+  },
+  {
+   "rows": 4,
+   "bitwise_equal": true
+  },
+  {
+   "rows": 8,
+   "bitwise_equal": true
+  }
+ ],
+ "plain_vs_qualified_http": {
+  "exact_raw_decoder_text_equal": true,
+  "native_raw_sha256": "4d5ccbdcdf571e9d2f1a6dbe0d9404ae6205ef2c2b4e40bc8d365cea67439d39",
+  "qualified_http_raw_sha256": "4d5ccbdcdf571e9d2f1a6dbe0d9404ae6205ef2c2b4e40bc8d365cea67439d39",
+  "qualified_http_source_sha256": "81bfecb50c9507af4dee3a0aee3e6be65496ce88818aef16410c5e1beac30f1b",
+  "native_bytes": 7081,
+  "qualified_http_bytes": 7081,
+  "native_context": 73728,
+  "qualified_http_context": 32768,
+  "native_generated_tokens": 2596
+ },
+ "input_seconds": {
+  "vibevoice-dflash-r12-primary-r1": 300.0,
+  "vibevoice-dflash-r12-boundary-r1": 75.07,
+  "vibevoice-dflash-r12-short-r2": 3.07
+ },
+ "other_lengths": {
+  "vibevoice-dflash-r12-short-r2": {
+   "receipt": {
+    "schema_version": 1,
+    "phase": "short",
+    "binary_sha256": "80349f785c71a94fd6c85c60ff4121f5b1ed2891990636751868a72a0519e69d",
+    "source_manifest_sha256": "a551f68d20632c76d2e8a17e0c91c811c76388f715e4056c2a2a4ad62d7ebb43",
+    "helper_sha256": "f1cd364fabeef980151d349b5ab110592d5ce05a1bfb704f26b3873eeb288c03",
+    "target_revision": "f22241c2062b3b25272bf117397e03d73381037a",
+    "draft_revision": "795e2a5df698ecf54b99bd629aca50758d062be9",
+    "draft_model_sha256": "68e8e7471c01ffae182a4578bb7f6abc246ae9293cc3b9d9b74c2cf368f9fbd9",
+    "waveform_sha256": "1284cec420119da541c5ac56a95c6364c07cf38774b01b486a89866c8f41779c",
+    "prompt_sha256": "86a6ad606579fe857626923b6e509c61e2f65cfdd6c7f384ba2ec4c449b53e1c",
+    "jobs": [
+     {
+      "name": "plain",
+      "argv": [
+       "<bench>/vibevoice-port/candidates/r12/source/build-hip/vibevoice_component_trace",
+       "--model",
+       "<bench>/models/vibevoice-asr-hf-reference",
+       "--input",
+       "<bench>/runs/vibevoice-component-official-r3/input.f32",
+       "--prompt",
+       "<bench>/runs/vibevoice-component-official-r3/prompt.u32",
+       "--max-new",
+       "128",
+       "--context",
+       "73728",
+       "--attention-mode",
+       "aotriton",
+       "--noise-mode",
+       "sample",
+       "--noise",
+       "<bench>/runs/vibevoice-component-official-r3/noise.f32",
+       "--out",
+       "<bench>/runs/vibevoice-dflash-r12-short-r2/plain"
+      ],
+      "exit_code": 0,
+      "process_wall_seconds": 4.671778266085312
+     },
+     {
+      "name": "rows",
+      "argv": [
+       "<bench>/vibevoice-port/candidates/r12/source/build-hip/vibevoice_component_trace",
+       "--model",
+       "<bench>/models/vibevoice-asr-hf-reference",
+       "--input",
+       "<bench>/runs/vibevoice-component-official-r3/input.f32",
+       "--prompt",
+       "<bench>/runs/vibevoice-component-official-r3/prompt.u32",
+       "--max-new",
+       "128",
+       "--context",
+       "73728",
+       "--attention-mode",
+       "aotriton",
+       "--noise-mode",
+       "sample",
+       "--noise",
+       "<bench>/runs/vibevoice-component-official-r3/noise.f32",
+       "--out",
+       "<bench>/runs/vibevoice-dflash-r12-short-r2/rows",
+       "--verify-teacher",
+       "<bench>/runs/vibevoice-dflash-r12-short-r2/plain/generated.u32"
+      ],
+      "exit_code": 0,
+      "process_wall_seconds": 4.421233233995736
+     },
+     {
+      "name": "draft",
+      "argv": [
+       "<bench>/vibevoice-port/candidates/r12/source/build-hip/vibevoice_component_trace",
+       "--model",
+       "<bench>/models/vibevoice-asr-hf-reference",
+       "--input",
+       "<bench>/runs/vibevoice-component-official-r3/input.f32",
+       "--prompt",
+       "<bench>/runs/vibevoice-component-official-r3/prompt.u32",
+       "--max-new",
+       "128",
+       "--context",
+       "73728",
+       "--attention-mode",
+       "aotriton",
+       "--noise-mode",
+       "sample",
+       "--noise",
+       "<bench>/runs/vibevoice-component-official-r3/noise.f32",
+       "--out",
+       "<bench>/runs/vibevoice-dflash-r12-short-r2/draft",
+       "--draft",
+       "<models>/vibevoice-asr-dflash2-bf16-reference"
+      ],
+      "exit_code": 0,
+      "process_wall_seconds": 3.6717143149580806
+     }
+    ],
+    "qualified": true,
+    "exact_ids_equal": true,
+    "plain_tokens": 26,
+    "draft_tokens": 26,
+    "first_mismatch": null,
+    "plain_ids_sha256": "e5805bfb9023b7180a9d25b065e1edb44c2db79e20a1d96d4a44c38439cff8d6",
+    "draft_ids_sha256": "e5805bfb9023b7180a9d25b065e1edb44c2db79e20a1d96d4a44c38439cff8d6",
+    "plain": {
+     "draft_enabled": false,
+     "noise_mode": "sample",
+     "attention_mode": "aotriton",
+     "context": 73728,
+     "draft_cycles": 0,
+     "accepted_draft_tokens": 0,
+     "plain_steps": 0,
+     "generated_tokens": 26,
+     "draft_load_seconds": 0,
+     "decode_seconds": 2.273031117
+    },
+    "draft": {
+     "draft_enabled": true,
+     "noise_mode": "sample",
+     "attention_mode": "aotriton",
+     "context": 73728,
+     "draft_cycles": 5,
+     "accepted_draft_tokens": 20,
+     "plain_steps": 0,
+     "generated_tokens": 26,
+     "draft_load_seconds": 0.426476407,
+     "decode_seconds": 0.78283188
+    },
+    "generation_speed_ratio": 2.9036006006806976
+   },
+   "target_row_parity": [
+    {
+     "rows": 1,
+     "bitwise_equal": true
+    },
+    {
+     "rows": 2,
+     "bitwise_equal": true
+    },
+    {
+     "rows": 4,
+     "bitwise_equal": true
+    },
+    {
+     "rows": 8,
+     "bitwise_equal": true
+    }
+   ]
+  },
+  "vibevoice-dflash-r12-boundary-r1": {
+   "receipt": {
+    "schema_version": 1,
+    "phase": "boundary",
+    "binary_sha256": "80349f785c71a94fd6c85c60ff4121f5b1ed2891990636751868a72a0519e69d",
+    "source_manifest_sha256": "a551f68d20632c76d2e8a17e0c91c811c76388f715e4056c2a2a4ad62d7ebb43",
+    "helper_sha256": "f1cd364fabeef980151d349b5ab110592d5ce05a1bfb704f26b3873eeb288c03",
+    "target_revision": "f22241c2062b3b25272bf117397e03d73381037a",
+    "draft_revision": "795e2a5df698ecf54b99bd629aca50758d062be9",
+    "draft_model_sha256": "68e8e7471c01ffae182a4578bb7f6abc246ae9293cc3b9d9b74c2cf368f9fbd9",
+    "waveform_sha256": "5c4ee95bcbe74dd5b97be1b7b6df85f82719bf1428f147aac9e453412b08b848",
+    "prompt_sha256": "b41262a808c9c2e9d26891db7dd284ecf2a6f5ec78979cba0899e034529dedf4",
+    "jobs": [
+     {
+      "name": "plain",
+      "argv": [
+       "<bench>/vibevoice-port/candidates/r12/source/build-hip/vibevoice_component_trace",
+       "--model",
+       "<bench>/models/vibevoice-asr-hf-reference",
+       "--input",
+       "<bench>/runs/vibevoice-component-official-75s-r1/input.f32",
+       "--prompt",
+       "<bench>/runs/vibevoice-component-official-75s-r1/prompt.u32",
+       "--max-new",
+       "1024",
+       "--context",
+       "73728",
+       "--attention-mode",
+       "aotriton",
+       "--noise-mode",
+       "mean",
+       "--out",
+       "<bench>/runs/vibevoice-dflash-r12-boundary-r1/plain"
+      ],
+      "exit_code": 0,
+      "process_wall_seconds": 47.871878620935604
+     },
+     {
+      "name": "rows",
+      "argv": [
+       "<bench>/vibevoice-port/candidates/r12/source/build-hip/vibevoice_component_trace",
+       "--model",
+       "<bench>/models/vibevoice-asr-hf-reference",
+       "--input",
+       "<bench>/runs/vibevoice-component-official-75s-r1/input.f32",
+       "--prompt",
+       "<bench>/runs/vibevoice-component-official-75s-r1/prompt.u32",
+       "--max-new",
+       "1024",
+       "--context",
+       "73728",
+       "--attention-mode",
+       "aotriton",
+       "--noise-mode",
+       "mean",
+       "--out",
+       "<bench>/runs/vibevoice-dflash-r12-boundary-r1/rows",
+       "--verify-teacher",
+       "<bench>/runs/vibevoice-dflash-r12-boundary-r1/plain/generated.u32"
+      ],
+      "exit_code": 0,
+      "process_wall_seconds": 13.131709279958159
+     },
+     {
+      "name": "draft",
+      "argv": [
+       "<bench>/vibevoice-port/candidates/r12/source/build-hip/vibevoice_component_trace",
+       "--model",
+       "<bench>/models/vibevoice-asr-hf-reference",
+       "--input",
+       "<bench>/runs/vibevoice-component-official-75s-r1/input.f32",
+       "--prompt",
+       "<bench>/runs/vibevoice-component-official-75s-r1/prompt.u32",
+       "--max-new",
+       "1024",
+       "--context",
+       "73728",
+       "--attention-mode",
+       "aotriton",
+       "--noise-mode",
+       "mean",
+       "--out",
+       "<bench>/runs/vibevoice-dflash-r12-boundary-r1/draft",
+       "--draft",
+       "<models>/vibevoice-asr-dflash2-bf16-reference"
+      ],
+      "exit_code": 0,
+      "process_wall_seconds": 19.585919498931617
+     }
+    ],
+    "qualified": true,
+    "exact_ids_equal": true,
+    "plain_tokens": 609,
+    "draft_tokens": 609,
+    "first_mismatch": null,
+    "plain_ids_sha256": "468ab7d0594da78b2f2511c00c6b46bae1a68cfba8eec92f61bc9b210bc524ee",
+    "draft_ids_sha256": "468ab7d0594da78b2f2511c00c6b46bae1a68cfba8eec92f61bc9b210bc524ee",
+    "plain": {
+     "draft_enabled": false,
+     "noise_mode": "mean",
+     "attention_mode": "aotriton",
+     "context": 73728,
+     "draft_cycles": 0,
+     "accepted_draft_tokens": 0,
+     "plain_steps": 0,
+     "generated_tokens": 609,
+     "draft_load_seconds": 0,
+     "decode_seconds": 40.390360093
+    },
+    "draft": {
+     "draft_enabled": true,
+     "noise_mode": "mean",
+     "attention_mode": "aotriton",
+     "context": 73728,
+     "draft_cycles": 112,
+     "accepted_draft_tokens": 496,
+     "plain_steps": 0,
+     "generated_tokens": 609,
+     "draft_load_seconds": 0.256032783,
+     "decode_seconds": 14.629644772
+    },
+    "generation_speed_ratio": 2.760857199369871
+   },
+   "target_row_parity": [
+    {
+     "rows": 1,
+     "bitwise_equal": true
+    },
+    {
+     "rows": 2,
+     "bitwise_equal": true
+    },
+    {
+     "rows": 4,
+     "bitwise_equal": true
+    },
+    {
+     "rows": 8,
+     "bitwise_equal": true
+    }
+   ]
+  }
+ }
+}

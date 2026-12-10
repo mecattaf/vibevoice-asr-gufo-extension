@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "models": {
+    "vibevoice-asr": {
+      "weights": {
+        "source": {
+          "hf": "microsoft/VibeVoice-ASR-HF",
+          "revision": "f22241c2062b3b25272bf117397e03d73381037a"
+        },
+        "include": [
+          "*.safetensors",
+          "model.safetensors.index.json",
+          "config.json",
+          "generation_config.json",
+          "processor_config.json",
+          "preprocessor_config.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "special_tokens_map.json",
+          "added_tokens.json",
+          "merges.txt",
+          "vocab.json",
+          "chat_template.jinja",
+          "LICENSE*",
+          "NOTICE*",
+          "README.md"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "README.md",
+            "size": 21790,
+            "sha256": "0dd08a10759eb29dea227c17b763a1db111853a1a73be7c8de2efaadf6784ed5"
+          },
+          {
+            "path": "chat_template.jinja",
+            "size": 1243,
+            "sha256": "facaa74472ce1cc68fd19be60062e202ec5ce8b7b87c28a28a7d27f6adfef58d"
+          },
+          {
+            "path": "config.json",
+            "size": 2920,
+            "sha256": "89e5f9e4932e72cd8ace355e80b8c5c0e4ac6f6a92e97bf47e8b8ffdca1035e0"
+          },
+          {
+            "path": "generation_config.json",
+            "size": 281,
+            "sha256": "0d18916d2ae79a3cebc7b05d99fd66203c6180a64dfeb4586856c104bcd46e32"
+          },
+          {
+            "path": "model-00001-of-00008.safetensors",
+            "size": 2488346304,
+            "sha256": "580189757a1c737ecc6fad16e633b922bc73220268356e31362c24365f081095"
+          },
+          {
+            "path": "model-00002-of-00008.safetensors",
+            "size": 2389316008,
+            "sha256": "65e419d28fc8c87d6938ec611c7b425b38e391c80a2df59c2b4935f6fd65c7c2"
+          },
+          {
+            "path": "model-00003-of-00008.safetensors",
+            "size": 2466376400,
+            "sha256": "30f574c764550d26c654cc3f5dd000b90b0c3305db955267c577001c1013fdf7"
+          },
+          {
+            "path": "model-00004-of-00008.safetensors",
+            "size": 2466376432,
+            "sha256": "8fa3d9350f0a8cc97524617ff582e451159bfdba2ef0b2e372a627518ef681b1"
+          },
+          {
+            "path": "model-00005-of-00008.safetensors",
+            "size": 2499431160,
+            "sha256": "5015ecacc86d897d20d5e42ba52ef83355d42f587d3b158ff897ec94847bd083"
+          },
+          {
+            "path": "model-00006-of-00008.safetensors",
+            "size": 1831435704,
+            "sha256": "7463d75607185c118925cea6a60a5698aaa6f428e626bcee774572bdc28ef55d"
+          },
+          {
+            "path": "model-00007-of-00008.safetensors",
+            "size": 2482226384,
+            "sha256": "b52aa2fab9640bcac5201a278f540b018c439ed4e99516d9ff30ea1ae399525e"
+          },
+          {
+            "path": "model-00008-of-00008.safetensors",
+            "size": 37262376,
+            "sha256": "a66ced85b619507e1970dc51be45786ff55803ccc63658765e412ea23d9a8ace"
+          },
+          {
+            "path": "model.safetensors.index.json",
+            "size": 91965,
+            "sha256": "c807b82f9bb711f0fd3cc9cc138abccb3bcb1e27a002605cc4fbb3c113d322f3"
+          },
+          {
+            "path": "processor_config.json",
+            "size": 537,
+            "sha256": "918e2554dde40a1558a2c9c5f1ae4e077b594c00c14276f776ad67c73a2eb6a6"
+          },
+          {
+            "path": "tokenizer.json",
+            "size": 11421892,
+            "sha256": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "size": 714,
+            "sha256": "64029a57ca4f977c2f50fe95dda323a923d4b5f9e31836257610c0362c8e683c"
+          }
+        ]
+      },
+      "draft": {
+        "source": {
+          "hf": "Ar4ikov/VibeVoice-ASR-DFlash2-Drafter",
+          "revision": "795e2a5df698ecf54b99bd629aca50758d062be9"
+        },
+        "include": [
+          "model.safetensors"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "model.safetensors",
+            "size": 1662770416,
+            "sha256": "68e8e7471c01ffae182a4578bb7f6abc246ae9293cc3b9d9b74c2cf368f9fbd9"
+          }
+        ]
+      }
+    }
+  }
+}

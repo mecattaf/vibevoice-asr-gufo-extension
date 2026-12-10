@@ -1,0 +1,153 @@
+{
+ "schema": "vibevoice_asr.reproduction.v1",
+ "description": "The production responses compared field by field (SHA-256 of canonical JSON) with the pre-deployment qualification responses, which ran without the draft at context 32768.",
+ "rows": [
+  {
+   "fixture_id": "ami-es2004a-overlap",
+   "production_run": "prod-vibevoice-overlap-r1",
+   "pre_deployment_run": "gufo-vibevoice-aot-mean-overlap-r1",
+   "pre_deployment": {
+    "context": 32768,
+    "attention": "aotriton",
+    "encoder_noise_mode": "mean",
+    "generated_tokens": 2596,
+    "http_seconds": 243.3422656999901,
+    "der_zero": 0.37894023274206423,
+    "der_250ms": 0.2943152874871302,
+    "cpwer": 0.20704225352112676,
+    "unattributed_rows": [],
+    "configured_revision": "<nix-store>/gufo-call-diarization-module-host-0-unstable-06aea4c-call-module-host-bd345c0944bc-nonpu-f0f2d9fb9e3d|module-sha256:4c329b46ab0db90103970d94887bd7a8343c1141fa0365e46ecb27a15971af59|https://huggingface.co/microsoft/VibeVoice-ASR-HF@f22241c2062b3b25272bf117397e03d73381037a|attention=aotriton|noise=mean"
+   },
+   "response_fields": {
+    "text": {
+     "production_sha256": "1bc93685f6464e15c7883ea8ffdfdaa98fb038e5ddb72ccc4677f2d7d24d3463",
+     "pre_deployment_sha256": "1bc93685f6464e15c7883ea8ffdfdaa98fb038e5ddb72ccc4677f2d7d24d3463",
+     "equal": true
+    },
+    "raw_model_text": {
+     "production_sha256": "1d2bb3681a9d421e12e1e02f23cc323687f1c0ff1d937313c628be3342113b6c",
+     "pre_deployment_sha256": "1d2bb3681a9d421e12e1e02f23cc323687f1c0ff1d937313c628be3342113b6c",
+     "equal": true
+    },
+    "segments": {
+     "production_sha256": "526326233ebabdf9c2be39b426bdaf763a590824c5ffac48d22310376aca5ace",
+     "pre_deployment_sha256": "526326233ebabdf9c2be39b426bdaf763a590824c5ffac48d22310376aca5ace",
+     "equal": true
+    },
+    "generated_tokens": {
+     "production_sha256": "dda67706bcbb5a57d83983e9befc01fff95413c87f286b92f146484c7a4786f3",
+     "pre_deployment_sha256": "dda67706bcbb5a57d83983e9befc01fff95413c87f286b92f146484c7a4786f3",
+     "equal": true
+    },
+    "duration": {
+     "production_sha256": "983bd614bb5afece5ab3b6023f71147cd7b6bc2314f9d27af7422541c6558389",
+     "pre_deployment_sha256": "983bd614bb5afece5ab3b6023f71147cd7b6bc2314f9d27af7422541c6558389",
+     "equal": true
+    }
+   },
+   "identical": true
+  },
+  {
+   "fixture_id": "ami-es2004a-whole",
+   "production_run": "prod-vibevoice-whole-r1",
+   "pre_deployment_run": "gufo-vibevoice-nix-aot-mean-whole-r1",
+   "pre_deployment": {
+    "context": 32768,
+    "attention": "aotriton",
+    "encoder_noise_mode": "mean",
+    "generated_tokens": 7425,
+    "http_seconds": 675.6840266759973,
+    "der_zero": 0.28607474307743913,
+    "der_250ms": 0.18298378834448156,
+    "cpwer": 0.20580474934036938,
+    "unattributed_rows": [
+     {
+      "start": 477.79,
+      "end": 480.41,
+      "text": "[Unintelligible Speech]"
+     }
+    ],
+    "configured_revision": "<nix-store>/gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/microsoft/VibeVoice-ASR-HF@f22241c2062b3b25272bf117397e03d73381037a|context=32768|attention=aotriton|noise=mean"
+   },
+   "response_fields": {
+    "text": {
+     "production_sha256": "fec0fb1806793fef475ce91229299c4e3e329a88a5883ba264f63b583c216d6c",
+     "pre_deployment_sha256": "fec0fb1806793fef475ce91229299c4e3e329a88a5883ba264f63b583c216d6c",
+     "equal": true
+    },
+    "raw_model_text": {
+     "production_sha256": "0ae74c6fb3625bc0b3c992f4cc5c15d7c37c0993d204b7df694cacd5aae40570",
+     "pre_deployment_sha256": "0ae74c6fb3625bc0b3c992f4cc5c15d7c37c0993d204b7df694cacd5aae40570",
+     "equal": true
+    },
+    "segments": {
+     "production_sha256": "2b4d2acb495c795f83368531d82e7daed58f7fed91634dc2b9293842f25cf6ae",
+     "pre_deployment_sha256": "2b4d2acb495c795f83368531d82e7daed58f7fed91634dc2b9293842f25cf6ae",
+     "equal": true
+    },
+    "generated_tokens": {
+     "production_sha256": "f492942d2a709e578dd85e6a0dd650a8fdb4f2a90ff9fbb292010e9b2175b23c",
+     "pre_deployment_sha256": "f492942d2a709e578dd85e6a0dd650a8fdb4f2a90ff9fbb292010e9b2175b23c",
+     "equal": true
+    },
+    "duration": {
+     "production_sha256": "dffd6c6dca6da8fd6900efd9e8c0cacc9964494d87316434491f3a7a3732a66d",
+     "pre_deployment_sha256": "dffd6c6dca6da8fd6900efd9e8c0cacc9964494d87316434491f3a7a3732a66d",
+     "equal": true
+    }
+   },
+   "identical": true
+  },
+  {
+   "fixture_id": "ami-is1009a-heldout",
+   "production_run": "prod-vibevoice-heldout-r1",
+   "pre_deployment_run": "gufo-vibevoice-nix-aot-mean-heldout-r1",
+   "pre_deployment": {
+    "context": 32768,
+    "attention": "aotriton",
+    "encoder_noise_mode": "mean",
+    "generated_tokens": 4049,
+    "http_seconds": 385.115765142953,
+    "der_zero": 0.31399090663732465,
+    "der_250ms": 0.21241848437148675,
+    "cpwer": 0.2559347181008902,
+    "unattributed_rows": [
+     {
+      "start": 238.4,
+      "end": 242.96,
+      "text": "[Unintelligible Speech]"
+     }
+    ],
+    "configured_revision": "<nix-store>/gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/microsoft/VibeVoice-ASR-HF@f22241c2062b3b25272bf117397e03d73381037a|context=32768|attention=aotriton|noise=mean"
+   },
+   "response_fields": {
+    "text": {
+     "production_sha256": "04d7fe2ba6a0bf58bdca4dcdea64401eeb1c5608ae62a325998c7ef16ee798d2",
+     "pre_deployment_sha256": "04d7fe2ba6a0bf58bdca4dcdea64401eeb1c5608ae62a325998c7ef16ee798d2",
+     "equal": true
+    },
+    "raw_model_text": {
+     "production_sha256": "d191e23bef817c075d171658107f55a0d447fa38d4ce823d4a0dd37fa5822f20",
+     "pre_deployment_sha256": "d191e23bef817c075d171658107f55a0d447fa38d4ce823d4a0dd37fa5822f20",
+     "equal": true
+    },
+    "segments": {
+     "production_sha256": "0a9c41489c21acabd5719d4426b8831e057e573fcd254ed4455953bbbd101b3c",
+     "pre_deployment_sha256": "0a9c41489c21acabd5719d4426b8831e057e573fcd254ed4455953bbbd101b3c",
+     "equal": true
+    },
+    "generated_tokens": {
+     "production_sha256": "9fc7ef2c7100149c53ca373e5f4a8cdeb1df6a787bf4e01dab583875c89d6c7f",
+     "pre_deployment_sha256": "9fc7ef2c7100149c53ca373e5f4a8cdeb1df6a787bf4e01dab583875c89d6c7f",
+     "equal": true
+    },
+    "duration": {
+     "production_sha256": "284b7e6d788f363f910f7beb1910473e23ce9d6c871f1ce0f31f22a982d48ad4",
+     "pre_deployment_sha256": "284b7e6d788f363f910f7beb1910473e23ce9d6c871f1ce0f31f22a982d48ad4",
+     "equal": true
+    }
+   },
+   "identical": true
+  }
+ ]
+}

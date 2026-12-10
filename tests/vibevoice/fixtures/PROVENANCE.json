@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "license": "MIT (Microsoft; see LICENSE.vibevoice) for the copied configuration files",
+  "copied": [
+    {
+      "path": "config.json",
+      "source": "microsoft/VibeVoice-ASR-HF",
+      "revision": "f22241c2062b3b25272bf117397e03d73381037a",
+      "file": "config.json",
+      "sha256": "89e5f9e4932e72cd8ace355e80b8c5c0e4ac6f6a92e97bf47e8b8ffdca1035e0"
+    },
+    {
+      "path": "generation_config.json",
+      "source": "microsoft/VibeVoice-ASR-HF",
+      "revision": "f22241c2062b3b25272bf117397e03d73381037a",
+      "file": "generation_config.json",
+      "sha256": "0d18916d2ae79a3cebc7b05d99fd66203c6180a64dfeb4586856c104bcd46e32"
+    }
+  ],
+  "generated": [
+    {
+      "path": "prompts.json",
+      "sha256": "22bc3387de36eaa8094a9abbfb1f9ba1dc4a522dcf359a381a5b279c9c5847b2",
+      "generator": "Transformers' VibeVoiceAsrProcessor, loaded offline from microsoft/VibeVoice-ASR-HF at f22241c2062b3b25272bf117397e03d73381037a, so chat_template.jinja and tokenizer.json are that revision's. The run did not record the Transformers version.",
+      "procedure": "For each case (audio_tokens, seconds, context) in (1, 0.1, \"\"), (23, 3.0, \"\"), (451, 60.03, \"Héllo GPU42 café é １２３\"), (2, 0.27, \"raw <|box_start|> markup\"): processor.apply_transcription_request(audio=\"unused.wav\", prompt=context or None, tokenize=False)[0]; replace <|AUDIO_DURATION|> with seconds formatted %.2f; replace the first <|box_start|> with audio_tokens copies of it; processor.tokenizer.encode(rendered, add_special_tokens=False)."
+    }
+  ]
+}

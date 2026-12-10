@@ -1,0 +1,121 @@
+{
+ "schema": "vibevoice_asr.ablations.v1",
+ "description": "Encoder noise and implementation controls on ami-es2004a-overlap (300 s).",
+ "rows": [
+  {
+   "run": "gufo-vibevoice-final-mean-proxy-overlap-r1",
+   "implementation": "native HIP (this provider's code)",
+   "configured_revision": "<nix-store>/gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/microsoft/VibeVoice-ASR-HF@f22241c2062b3b25272bf117397e03d73381037a|context=73728|attention=aotriton|noise=mean:seed=0|draft=Ar4ikov/VibeVoice-ASR-DFlash2-Drafter@795e2a5df698ecf54b99bd629aca50758d062be9|draft-sha256=68e8e7471c01ffae182a4578bb7f6abc246ae9293cc3b9d9b74c2cf368f9fbd9",
+   "http_seconds": 147.3078736171592,
+   "result": {
+    "fixture_id": "ami-es2004a-overlap",
+    "audio_seconds": 300.0,
+    "reference_speakers": 4,
+    "hypothesis_speakers": 4,
+    "der_zero_collar": 0.37894023274206423,
+    "der_250ms_collar": 0.2943152874871302,
+    "jer_zero_collar": 0.35215128963100617,
+    "cpwer": 0.20704225352112676,
+    "cpwer_errors": 147,
+    "cpwer_reference_words": 710,
+    "tcpwer": null,
+    "tcpwer_unscored_reason": "no native or forced-aligned word timestamps"
+   }
+  },
+  {
+   "run": "gufo-vibevoice-final-sample-proxy-overlap-r1",
+   "implementation": "native HIP (this provider's code)",
+   "configured_revision": "<nix-store>/gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/microsoft/VibeVoice-ASR-HF@f22241c2062b3b25272bf117397e03d73381037a|context=73728|attention=aotriton|noise=sample:seed=0|draft=Ar4ikov/VibeVoice-ASR-DFlash2-Drafter@795e2a5df698ecf54b99bd629aca50758d062be9|draft-sha256=68e8e7471c01ffae182a4578bb7f6abc246ae9293cc3b9d9b74c2cf368f9fbd9",
+   "http_seconds": 92.85950252087787,
+   "result": {
+    "fixture_id": "ami-es2004a-overlap",
+    "audio_seconds": 300.0,
+    "reference_speakers": 4,
+    "hypothesis_speakers": 4,
+    "der_zero_collar": 0.3770948668700338,
+    "der_250ms_collar": 0.2943694792174718,
+    "jer_zero_collar": 0.3559616755424761,
+    "cpwer": 0.21267605633802816,
+    "cpwer_errors": 151,
+    "cpwer_reference_words": 710,
+    "tcpwer": null,
+    "tcpwer_unscored_reason": "no native or forced-aligned word timestamps"
+   }
+  },
+  {
+   "run": "vibevoice-matched-http-mean-sdpa-r1",
+   "implementation": "original Hugging Face Transformers VibeVoiceAsrForConditionalGeneration",
+   "status": "complete",
+   "runtime": {
+    "checkpoint_revision": "f22241c2062b3b25272bf117397e03d73381037a",
+    "noise_mode": "mean",
+    "attention": {
+     "root": "sdpa",
+     "language_model": "sdpa",
+     "acoustic_tokenizer_encoder": "eager",
+     "semantic_tokenizer_encoder": "eager"
+    },
+    "generated_tokens": 2563,
+    "transformers": "5.28.0.dev0",
+    "torch": "2.11.0+rocm7.15.0a20260719"
+   },
+   "input": "the waveform the native HTTP path received (matched input)",
+   "result": {
+    "fixture_id": "ami-es2004a-overlap",
+    "audio_seconds": 300.0,
+    "reference_speakers": 4,
+    "hypothesis_speakers": 4,
+    "der_zero_collar": 0.37513651941400233,
+    "der_250ms_collar": 0.29415271229610346,
+    "jer_zero_collar": 0.35165742686337026,
+    "cpwer": 0.2140845070422535,
+    "cpwer_errors": 152,
+    "cpwer_reference_words": 710,
+    "tcpwer": null,
+    "tcpwer_unscored_reason": "no native or forced-aligned word timestamps"
+   }
+  },
+  {
+   "run": "vibevoice-matched-http-sample-sdpa-r1",
+   "implementation": "original Hugging Face Transformers VibeVoiceAsrForConditionalGeneration",
+   "status": "complete",
+   "runtime": {
+    "checkpoint_revision": "f22241c2062b3b25272bf117397e03d73381037a",
+    "noise_mode": "sample",
+    "attention": {
+     "root": "sdpa",
+     "language_model": "sdpa",
+     "acoustic_tokenizer_encoder": "eager",
+     "semantic_tokenizer_encoder": "eager"
+    },
+    "generated_tokens": 2586,
+    "transformers": "5.28.0.dev0",
+    "torch": "2.11.0+rocm7.15.0a20260719"
+   },
+   "input": "the waveform the native HTTP path received (matched input)",
+   "result": null,
+   "unscored_reason": "not scored by the qualification run"
+  },
+  {
+   "run": "vibevoice-matched-http-mean-eager-r1",
+   "implementation": "original Hugging Face Transformers VibeVoiceAsrForConditionalGeneration",
+   "status": "partial",
+   "runtime": {
+    "checkpoint_revision": "f22241c2062b3b25272bf117397e03d73381037a",
+    "noise_mode": "mean",
+    "attention": {
+     "root": "sdpa",
+     "language_model": "eager",
+     "acoustic_tokenizer_encoder": "eager",
+     "semantic_tokenizer_encoder": "eager"
+    },
+    "generated_tokens": 2563,
+    "transformers": "5.28.0.dev0",
+    "torch": "2.11.0+rocm7.15.0a20260719"
+   },
+   "input": "the waveform the native HTTP path received (matched input)",
+   "result": null,
+   "unscored_reason": "status partial"
+  }
+ ]
+}

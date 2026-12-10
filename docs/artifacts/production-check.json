@@ -1,0 +1,735 @@
+{
+ "schema": "vibevoice_asr.production-check.v1",
+ "description": "Production check of vibevoice-asr on the deployed qualification host: the deployed call-diarize 2.0.0 client and its default prompt, through the deployed llama-swap route to the deployed Gufo (0.41.0 with local patches) serving this provider's code inside the combined call_diarization module that preceded this repository. BF16 weights, context 73728, mean encoder noise, AOTriton attention, DFlash2 draft. Scored with meeteval and pyannote.metrics (versions in each score).",
+ "date": "2026-12-10",
+ "runs": {
+  "ami-es2004a-overlap": {
+   "run": "prod-vibevoice-overlap-r1",
+   "result": {
+    "fixture_id": "ami-es2004a-overlap",
+    "audio_seconds": 300.0,
+    "reference_speakers": 4,
+    "hypothesis_speakers": 4,
+    "der_zero_collar": 0.37894023274206423,
+    "der_250ms_collar": 0.2943152874871302,
+    "jer_zero_collar": 0.35215128963100617,
+    "cpwer": 0.20704225352112676,
+    "cpwer_errors": 147,
+    "cpwer_reference_words": 710,
+    "tcpwer": null,
+    "tcpwer_unscored_reason": "no native or forced-aligned word timestamps"
+   },
+   "receipt": {
+    "kind": "production deployed client + llama-swap :8731",
+    "model": "vibevoice-asr",
+    "fixture": "overlap",
+    "audio_sha256": "f4e64336510ce0076a8e313527d48737d0e952d3a262589823bac14c7acb922f",
+    "duration": 300.0,
+    "client": "<nix-store>/call-diarize-2.0.0/bin/call-diarize",
+    "client_sha256": "66120214fb7711f3d5a6ba35041a39ee72becc268565cd8d464ae3956cca2a06",
+    "current_system": "<nix-store>/nixos-system-<host>-26.11.20260723.e2587ca",
+    "running_before": {
+     "running": []
+    },
+    "client_argv": [
+     "<user-profile>/bin/call-diarize",
+     "runs/prod-vibevoice-overlap-r1/call",
+     "--asr-model",
+     "vibevoice-asr"
+    ],
+    "wall_seconds": 96.68799604708329,
+    "producer_exit_code": 0,
+    "running_after": {
+     "running": [
+      {
+       "model": "vibevoice-asr",
+       "state": "ready",
+       "cmd": "<nix-store>/gufo-demand-vibevoice-asr 18738",
+       "proxy": "http://localhost:18738",
+       "ttl": 120,
+       "name": "",
+       "description": ""
+      }
+     ]
+    },
+    "new_tmp_entries": [],
+    "qualified": true,
+    "canonical": true,
+    "review_reasons": [],
+    "configured_revision": "<nix-store>/gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/microsoft/VibeVoice-ASR-HF@f22241c2062b3b25272bf117397e03d73381037a|context=73728|attention=aotriton:native-hip|noise=mean:seed=0|draft=https://huggingface.co/Ar4ikov/VibeVoice-ASR-DFlash2-Drafter@795e2a5df698ecf54b99bd629aca50758d062be9",
+    "prompt": "English-language business call. Preserve personal names, organization names, acronyms, and technical vocabulary exactly as spoken.",
+    "http_seconds": 96.58307169703767,
+    "inference_provenance": {
+     "source": "call-diarization:vibevoice-native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+     "audio_encoder": {
+      "backend": "hip",
+      "device_type": "gpu",
+      "device_name": "AMD Radeon 8060S Graphics",
+      "execution_verified": true,
+      "cpu_fallback": false
+     },
+     "text_decoder": {
+      "backend": "hip",
+      "device_type": "gpu",
+      "device_name": "AMD Radeon 8060S Graphics",
+      "execution_verified": true,
+      "cpu_fallback": false
+     }
+    },
+    "generated_tokens": 2596,
+    "unattributed_segments": [],
+    "summary": {
+     "model": "vibevoice-asr",
+     "fixture": "overlap",
+     "exit": 0,
+     "qualified": true,
+     "speakers": 4,
+     "der": [
+      0.37894023274206423,
+      0.2943152874871302
+     ],
+     "cpwer": 0.20704225352112676,
+     "tcpwer": null,
+     "unattributed": 0,
+     "tokens": 2596,
+     "http_seconds": 96.58307169703767,
+     "wall_seconds": 96.68799604708329,
+     "gpu": {
+      "source": "call-diarization:vibevoice-native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+      "audio_encoder": {
+       "backend": "hip",
+       "device_type": "gpu",
+       "device_name": "AMD Radeon 8060S Graphics",
+       "execution_verified": true,
+       "cpu_fallback": false
+      },
+      "text_decoder": {
+       "backend": "hip",
+       "device_type": "gpu",
+       "device_name": "AMD Radeon 8060S Graphics",
+       "execution_verified": true,
+       "cpu_fallback": false
+      }
+     },
+     "new_tmp_entries": []
+    }
+   },
+   "score": {
+    "audio_duration_seconds": 300.0,
+    "complete": true,
+    "covered_until_seconds": 300.0,
+    "fixture_id": "ami-es2004a-overlap",
+    "hypothesis_speaker_count": 4,
+    "input_coverage_fraction": 1.0,
+    "input_sha256_verified": true,
+    "metric_versions": {
+     "meeteval": "0.4.3",
+     "numpy": "2.5.5",
+     "pyannote.core": "6.1.0",
+     "pyannote.metrics": "4.3.0",
+     "scipy": "1.18.1"
+    },
+    "model": "gufo-production:vibevoice-asr",
+    "permutation_scope": "one mapping per entire fixture; no chunk reassignment",
+    "point_word_timestamps": 0,
+    "protocols": [
+     {
+      "collar_half_width_seconds": 0.0,
+      "der": {
+       "confusion": 4.289999999999882,
+       "correct": 197.34,
+       "diarization error rate": 0.37894023274206423,
+       "false alarm": 32.4300000000001,
+       "missed detection": 63.90000000000047,
+       "total": 265.53000000000037
+      },
+      "jer": 0.35215128963100617,
+      "mapping": {
+       "0": "FEE016",
+       "1": "MEO015",
+       "2": "FEE013",
+       "3": "MEE014"
+      },
+      "overlap_included": true,
+      "pyannote_collar_seconds": 0.0
+     },
+     {
+      "collar_half_width_seconds": 0.25,
+      "der": {
+       "confusion": 1.330000000000016,
+       "correct": 149.9599999999999,
+       "diarization error rate": 0.2943152874871302,
+       "false alarm": 19.74000000000005,
+       "missed detection": 33.240000000000066,
+       "total": 184.52999999999997
+      },
+      "jer": 0.27767926981750785,
+      "mapping": {
+       "0": "FEE016",
+       "1": "MEO015",
+       "2": "FEE013",
+       "3": "MEE014"
+      },
+      "overlap_included": true,
+      "pyannote_collar_seconds": 0.5
+     }
+    ],
+    "receipts": {
+     "hypothesis_sha256": "ca36b1b20ad607541b8cb1ce949c1bfcf3fa7f9639f1b3cff3f855328106cd58",
+     "reference_sha256": "1bbe0c122bdbb6848dfe585e62d4abce2e1b0c4cf23dac348bb9123506d249ec",
+     "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+    },
+    "reference_protocol": "AMI manual annotations 1.6.2; pyannote words-only RTTM; whole-audio UEM",
+    "reference_speaker_count": 4,
+    "schema_version": 1,
+    "speaker_count_absolute_error": 0,
+    "status": "complete",
+    "timing_kind": "native",
+    "word_metrics": {
+     "cpwer": {
+      "assignment": [
+       [
+        "FEE016",
+        "0"
+       ],
+       [
+        "MEO015",
+        "1"
+       ],
+       [
+        "MEE014",
+        "3"
+       ],
+       [
+        "FEE013",
+        "2"
+       ]
+      ],
+      "deletions": 109,
+      "error_rate": 0.20704225352112676,
+      "errors": 147,
+      "falarm_speaker": 0,
+      "hypothesis_self_overlap": {
+       "overlap_rate": 0.0,
+       "overlap_time": 0,
+       "total_time": 1167.02
+      },
+      "insertions": 8,
+      "length": 710,
+      "missed_speaker": 0,
+      "reference_self_overlap": {
+       "overlap_rate": 0.0,
+       "overlap_time": 0,
+       "total_time": 1173.0099999999998
+      },
+      "scored_speaker": 4,
+      "substitutions": 30
+     },
+     "tcpwer": null,
+     "tcpwer_unscored_reason": "no native or forced-aligned word timestamps",
+     "text_normalization": "lowercase; ASCII alphanumeric and internal apostrophes"
+    }
+   }
+  },
+  "ami-es2004a-whole": {
+   "run": "prod-vibevoice-whole-r1",
+   "result": {
+    "fixture_id": "ami-es2004a-whole",
+    "audio_seconds": 1049.3546875,
+    "reference_speakers": 4,
+    "hypothesis_speakers": 5,
+    "der_zero_collar": 0.28607474307743913,
+    "der_250ms_collar": 0.18298378834448156,
+    "jer_zero_collar": 0.3046386415255524,
+    "cpwer": 0.20580474934036938,
+    "cpwer_errors": 546,
+    "cpwer_reference_words": 2653,
+    "tcpwer": null,
+    "tcpwer_unscored_reason": "no native or forced-aligned word timestamps"
+   },
+   "receipt": {
+    "kind": "production deployed client + llama-swap :8731",
+    "model": "vibevoice-asr",
+    "fixture": "whole",
+    "audio_sha256": "3e2560b19bee6952c7c7ce041b0f1ea8a7ea9468044c4eea79d2a2c67e24ab0f",
+    "duration": 1049.3546875,
+    "client": "<nix-store>/call-diarize-2.0.0/bin/call-diarize",
+    "client_sha256": "66120214fb7711f3d5a6ba35041a39ee72becc268565cd8d464ae3956cca2a06",
+    "current_system": "<nix-store>/nixos-system-<host>-26.11.20260723.e2587ca",
+    "running_before": {
+     "running": [
+      {
+       "model": "vibevoice-asr",
+       "state": "ready",
+       "cmd": "<nix-store>/gufo-demand-vibevoice-asr 18738",
+       "proxy": "http://localhost:18738",
+       "ttl": 120,
+       "name": "",
+       "description": ""
+      }
+     ]
+    },
+    "client_argv": [
+     "<user-profile>/bin/call-diarize",
+     "runs/prod-vibevoice-whole-r1/call",
+     "--asr-model",
+     "vibevoice-asr"
+    ],
+    "wall_seconds": 444.5889416660648,
+    "producer_exit_code": 2,
+    "running_after": {
+     "running": [
+      {
+       "model": "vibevoice-asr",
+       "state": "ready",
+       "cmd": "<nix-store>/gufo-demand-vibevoice-asr 18738",
+       "proxy": "http://localhost:18738",
+       "ttl": 120,
+       "name": "",
+       "description": ""
+      }
+     ]
+    },
+    "new_tmp_entries": [],
+    "qualified": false,
+    "canonical": false,
+    "review_reasons": [
+     "Some native segments have no speaker attribution."
+    ],
+    "configured_revision": "<nix-store>/gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/microsoft/VibeVoice-ASR-HF@f22241c2062b3b25272bf117397e03d73381037a|context=73728|attention=aotriton:native-hip|noise=mean:seed=0|draft=https://huggingface.co/Ar4ikov/VibeVoice-ASR-DFlash2-Drafter@795e2a5df698ecf54b99bd629aca50758d062be9",
+    "prompt": "English-language business call. Preserve personal names, organization names, acronyms, and technical vocabulary exactly as spoken.",
+    "http_seconds": 444.4519192879088,
+    "inference_provenance": {
+     "source": "call-diarization:vibevoice-native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+     "audio_encoder": {
+      "backend": "hip",
+      "device_type": "gpu",
+      "device_name": "AMD Radeon 8060S Graphics",
+      "execution_verified": true,
+      "cpu_fallback": false
+     },
+     "text_decoder": {
+      "backend": "hip",
+      "device_type": "gpu",
+      "device_name": "AMD Radeon 8060S Graphics",
+      "execution_verified": true,
+      "cpu_fallback": false
+     }
+    },
+    "generated_tokens": 7425,
+    "unattributed_segments": [
+     {
+      "start": 477.79,
+      "end": 480.41,
+      "text": "[Unintelligible Speech]"
+     }
+    ],
+    "summary": {
+     "model": "vibevoice-asr",
+     "fixture": "whole",
+     "exit": 2,
+     "qualified": false,
+     "speakers": 5,
+     "der": [
+      0.28607474307743913,
+      0.18298378834448156
+     ],
+     "cpwer": 0.20580474934036938,
+     "tcpwer": null,
+     "unattributed": 1,
+     "tokens": 7425,
+     "http_seconds": 444.4519192879088,
+     "wall_seconds": 444.5889416660648,
+     "gpu": {
+      "source": "call-diarization:vibevoice-native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+      "audio_encoder": {
+       "backend": "hip",
+       "device_type": "gpu",
+       "device_name": "AMD Radeon 8060S Graphics",
+       "execution_verified": true,
+       "cpu_fallback": false
+      },
+      "text_decoder": {
+       "backend": "hip",
+       "device_type": "gpu",
+       "device_name": "AMD Radeon 8060S Graphics",
+       "execution_verified": true,
+       "cpu_fallback": false
+      }
+     },
+     "new_tmp_entries": []
+    }
+   },
+   "score": {
+    "audio_duration_seconds": 1049.3546875,
+    "complete": true,
+    "covered_until_seconds": 1049.3546875,
+    "fixture_id": "ami-es2004a-whole",
+    "hypothesis_speaker_count": 5,
+    "input_coverage_fraction": 1.0,
+    "input_sha256_verified": true,
+    "metric_versions": {
+     "meeteval": "0.4.3",
+     "numpy": "2.5.5",
+     "pyannote.core": "6.1.0",
+     "pyannote.metrics": "4.3.0",
+     "scipy": "1.18.1"
+    },
+    "model": "gufo-production:vibevoice-asr",
+    "permutation_scope": "one mapping per entire fixture; no chunk reassignment",
+    "point_word_timestamps": 0,
+    "protocols": [
+     {
+      "collar_half_width_seconds": 0.0,
+      "der": {
+       "confusion": 20.620000000000452,
+       "correct": 733.6200000000002,
+       "diarization error rate": 0.28607474307743913,
+       "false alarm": 74.35999999999953,
+       "missed detection": 169.18999999999969,
+       "total": 923.4300000000003
+      },
+      "jer": 0.3046386415255524,
+      "mapping": {
+       "0": "FEE016",
+       "1": "FEE013",
+       "2": "MEO015",
+       "3": "MEE014"
+      },
+      "overlap_included": true,
+      "pyannote_collar_seconds": 0.0
+     },
+     {
+      "collar_half_width_seconds": 0.25,
+      "der": {
+       "confusion": 7.340000000000169,
+       "correct": 583.6600000000003,
+       "diarization error rate": 0.18298378834448156,
+       "false alarm": 41.3899999999999,
+       "missed detection": 72.71999999999916,
+       "total": 663.7199999999996
+      },
+      "jer": 0.20309328071543933,
+      "mapping": {
+       "0": "FEE016",
+       "1": "FEE013",
+       "2": "MEO015",
+       "3": "MEE014"
+      },
+      "overlap_included": true,
+      "pyannote_collar_seconds": 0.5
+     }
+    ],
+    "receipts": {
+     "hypothesis_sha256": "7d734c9b14427793e62d17ca7fc8a41f66d5ba9a8406a331bb1af29dc822f86a",
+     "reference_sha256": "bbf6fba564a298197c82bbed34cbe874617289ff5c772eb03df809c5f76a094d",
+     "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+    },
+    "reference_protocol": "AMI manual annotations 1.6.2; pyannote words-only RTTM; whole-audio UEM",
+    "reference_speaker_count": 4,
+    "schema_version": 1,
+    "speaker_count_absolute_error": 1,
+    "status": "complete",
+    "timing_kind": "native",
+    "word_metrics": {
+     "cpwer": {
+      "assignment": [
+       [
+        "MEO015",
+        "2"
+       ],
+       [
+        "FEE013",
+        "1"
+       ],
+       [
+        "FEE016",
+        "0"
+       ],
+       [
+        "MEE014",
+        "3"
+       ],
+       [
+        null,
+        "__unattributed__"
+       ]
+      ],
+      "deletions": 401,
+      "error_rate": 0.20580474934036938,
+      "errors": 546,
+      "falarm_speaker": 1,
+      "hypothesis_self_overlap": {
+       "overlap_rate": 0.0,
+       "overlap_time": 0,
+       "total_time": 4551.849999999999
+      },
+      "insertions": 27,
+      "length": 2653,
+      "missed_speaker": 0,
+      "reference_self_overlap": {
+       "overlap_rate": 0.0,
+       "overlap_time": 0,
+       "total_time": 4189.33
+      },
+      "scored_speaker": 4,
+      "substitutions": 118
+     },
+     "tcpwer": null,
+     "tcpwer_unscored_reason": "no native or forced-aligned word timestamps",
+     "text_normalization": "lowercase; ASCII alphanumeric and internal apostrophes"
+    }
+   }
+  },
+  "ami-is1009a-heldout": {
+   "run": "prod-vibevoice-heldout-r1",
+   "result": {
+    "fixture_id": "ami-is1009a-heldout",
+    "audio_seconds": 600.0,
+    "reference_speakers": 4,
+    "hypothesis_speakers": 5,
+    "der_zero_collar": 0.31399090663732465,
+    "der_250ms_collar": 0.21241848437148675,
+    "jer_zero_collar": 0.38027072392953853,
+    "cpwer": 0.2559347181008902,
+    "cpwer_errors": 345,
+    "cpwer_reference_words": 1348,
+    "tcpwer": null,
+    "tcpwer_unscored_reason": "no native or forced-aligned word timestamps"
+   },
+   "receipt": {
+    "kind": "production deployed client + llama-swap :8731",
+    "model": "vibevoice-asr",
+    "fixture": "heldout",
+    "audio_sha256": "60f57701505cc0866785fa49393e22ff267e10c31ae348ab9ffba614e21b236b",
+    "duration": 600.0,
+    "client": "<nix-store>/call-diarize-2.0.0/bin/call-diarize",
+    "client_sha256": "66120214fb7711f3d5a6ba35041a39ee72becc268565cd8d464ae3956cca2a06",
+    "current_system": "<nix-store>/nixos-system-<host>-26.11.20260723.e2587ca",
+    "running_before": {
+     "running": [
+      {
+       "model": "vibevoice-asr",
+       "state": "ready",
+       "cmd": "<nix-store>/gufo-demand-vibevoice-asr 18738",
+       "proxy": "http://localhost:18738",
+       "ttl": 120,
+       "name": "",
+       "description": ""
+      }
+     ]
+    },
+    "client_argv": [
+     "<user-profile>/bin/call-diarize",
+     "runs/prod-vibevoice-heldout-r1/call",
+     "--asr-model",
+     "vibevoice-asr"
+    ],
+    "wall_seconds": 177.97709330916405,
+    "producer_exit_code": 2,
+    "running_after": {
+     "running": [
+      {
+       "model": "vibevoice-asr",
+       "state": "ready",
+       "cmd": "<nix-store>/gufo-demand-vibevoice-asr 18738",
+       "proxy": "http://localhost:18738",
+       "ttl": 120,
+       "name": "",
+       "description": ""
+      }
+     ]
+    },
+    "new_tmp_entries": [],
+    "qualified": false,
+    "canonical": false,
+    "review_reasons": [
+     "Some native segments have no speaker attribution."
+    ],
+    "configured_revision": "<nix-store>/gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/microsoft/VibeVoice-ASR-HF@f22241c2062b3b25272bf117397e03d73381037a|context=73728|attention=aotriton:native-hip|noise=mean:seed=0|draft=https://huggingface.co/Ar4ikov/VibeVoice-ASR-DFlash2-Drafter@795e2a5df698ecf54b99bd629aca50758d062be9",
+    "prompt": "English-language business call. Preserve personal names, organization names, acronyms, and technical vocabulary exactly as spoken.",
+    "http_seconds": 177.86245714104734,
+    "inference_provenance": {
+     "source": "call-diarization:vibevoice-native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+     "audio_encoder": {
+      "backend": "hip",
+      "device_type": "gpu",
+      "device_name": "AMD Radeon 8060S Graphics",
+      "execution_verified": true,
+      "cpu_fallback": false
+     },
+     "text_decoder": {
+      "backend": "hip",
+      "device_type": "gpu",
+      "device_name": "AMD Radeon 8060S Graphics",
+      "execution_verified": true,
+      "cpu_fallback": false
+     }
+    },
+    "generated_tokens": 4049,
+    "unattributed_segments": [
+     {
+      "start": 238.4,
+      "end": 242.96,
+      "text": "[Unintelligible Speech]"
+     }
+    ],
+    "summary": {
+     "model": "vibevoice-asr",
+     "fixture": "heldout",
+     "exit": 2,
+     "qualified": false,
+     "speakers": 5,
+     "der": [
+      0.31399090663732465,
+      0.21241848437148675
+     ],
+     "cpwer": 0.2559347181008902,
+     "tcpwer": null,
+     "unattributed": 1,
+     "tokens": 4049,
+     "http_seconds": 177.86245714104734,
+     "wall_seconds": 177.97709330916405,
+     "gpu": {
+      "source": "call-diarization:vibevoice-native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+      "audio_encoder": {
+       "backend": "hip",
+       "device_type": "gpu",
+       "device_name": "AMD Radeon 8060S Graphics",
+       "execution_verified": true,
+       "cpu_fallback": false
+      },
+      "text_decoder": {
+       "backend": "hip",
+       "device_type": "gpu",
+       "device_name": "AMD Radeon 8060S Graphics",
+       "execution_verified": true,
+       "cpu_fallback": false
+      }
+     },
+     "new_tmp_entries": []
+    }
+   },
+   "score": {
+    "audio_duration_seconds": 600.0,
+    "complete": true,
+    "covered_until_seconds": 600.0,
+    "fixture_id": "ami-is1009a-heldout",
+    "hypothesis_speaker_count": 5,
+    "input_coverage_fraction": 1.0,
+    "input_sha256_verified": true,
+    "metric_versions": {
+     "meeteval": "0.4.3",
+     "numpy": "2.5.5",
+     "pyannote.core": "6.1.0",
+     "pyannote.metrics": "4.3.0",
+     "scipy": "1.18.1"
+    },
+    "model": "gufo-production:vibevoice-asr",
+    "permutation_scope": "one mapping per entire fixture; no chunk reassignment",
+    "point_word_timestamps": 0,
+    "protocols": [
+     {
+      "collar_half_width_seconds": 0.0,
+      "der": {
+       "confusion": 17.78999999999995,
+       "correct": 390.99000000000007,
+       "diarization error rate": 0.31399090663732465,
+       "false alarm": 60.56000000000003,
+       "missed detection": 72.89000000000024,
+       "total": 481.67000000000024
+      },
+      "jer": 0.38027072392953853,
+      "mapping": {
+       "0": "FIO089",
+       "1": "FIE088",
+       "2": "FIO087",
+       "3": "FIO084"
+      },
+      "overlap_included": true,
+      "pyannote_collar_seconds": 0.0
+     },
+     {
+      "collar_half_width_seconds": 0.25,
+      "der": {
+       "confusion": 6.390000000000015,
+       "correct": 315.81999999999994,
+       "diarization error rate": 0.21241848437148675,
+       "false alarm": 35.63000000000001,
+       "missed detection": 33.55000000000012,
+       "total": 355.76000000000005
+      },
+      "jer": 0.26110600914332294,
+      "mapping": {
+       "0": "FIO089",
+       "1": "FIE088",
+       "2": "FIO087",
+       "3": "FIO084"
+      },
+      "overlap_included": true,
+      "pyannote_collar_seconds": 0.5
+     }
+    ],
+    "receipts": {
+     "hypothesis_sha256": "34542c7759466192fae36ff1bbf68477b06b5b87b56d5a7afe34bd5cdccb32fa",
+     "reference_sha256": "bed713c3afc343d5200f629b8ef9e7fd18961ab06c1dd0dc54269023ec1ffcef",
+     "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+    },
+    "reference_protocol": "AMI manual annotations 1.6.2; pyannote words-only RTTM; whole-audio UEM",
+    "reference_speaker_count": 4,
+    "schema_version": 1,
+    "speaker_count_absolute_error": 1,
+    "status": "complete",
+    "timing_kind": "native",
+    "word_metrics": {
+     "cpwer": {
+      "assignment": [
+       [
+        "FIE088",
+        "1"
+       ],
+       [
+        "FIO089",
+        "0"
+       ],
+       [
+        "FIO084",
+        "3"
+       ],
+       [
+        "FIO087",
+        "2"
+       ],
+       [
+        null,
+        "__unattributed__"
+       ]
+      ],
+      "deletions": 215,
+      "error_rate": 0.2559347181008902,
+      "errors": 345,
+      "falarm_speaker": 1,
+      "hypothesis_self_overlap": {
+       "overlap_rate": 0.0,
+       "overlap_time": 0,
+       "total_time": 2544.96
+      },
+      "insertions": 53,
+      "length": 1348,
+      "missed_speaker": 0,
+      "reference_self_overlap": {
+       "overlap_rate": 0.0,
+       "overlap_time": 0,
+       "total_time": 2365.48
+      },
+      "scored_speaker": 4,
+      "substitutions": 77
+     },
+     "tcpwer": null,
+     "tcpwer_unscored_reason": "no native or forced-aligned word timestamps",
+     "text_normalization": "lowercase; ASCII alphanumeric and internal apostrophes"
+    }
+   }
+  }
+ }
+}

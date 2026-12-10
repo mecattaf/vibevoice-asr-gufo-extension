@@ -1,0 +1,39 @@
+{
+ "schema": "vibevoice_asr.comparison.v1",
+ "description": "nemotron-transcribe (mecattaf/call-diarization-gufo-extension, docs/artifacts/production-check.json) on the same whole fixture, same client, prompt and scorer, for comparison.",
+ "nemotron_transcribe_whole": {
+  "model": "nemotron-3.5-transcribe",
+  "fixture": "whole",
+  "exit": 0,
+  "qualified": true,
+  "speakers": 4,
+  "der": [
+   0.2147363633410223,
+   0.13742542035798314
+  ],
+  "cpwer": 0.11081794195250659,
+  "tcpwer": 0.13795702977761026,
+  "unattributed": 0,
+  "tokens": 3658,
+  "http_seconds": 77.65390719799325,
+  "wall_seconds": 77.80910426401533,
+  "gpu": {
+   "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+   "audio_encoder": {
+    "backend": "vulkan",
+    "device_type": "gpu",
+    "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+    "execution_verified": true,
+    "cpu_fallback": false
+   },
+   "text_decoder": {
+    "backend": "vulkan",
+    "device_type": "gpu",
+    "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+    "execution_verified": true,
+    "cpu_fallback": false
+   }
+  },
+  "new_tmp_entries": []
+ }
+}
