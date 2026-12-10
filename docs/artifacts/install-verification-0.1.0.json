@@ -1,0 +1,50 @@
+{
+  "schema": "vibevoice_asr.install-verification.v1",
+  "version": "0.1.0",
+  "commit": "aa2333282ac77d9525a6e8a2bbdd521d3defdb4b",
+  "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
+  "date": "2026-12-10",
+  "gufo": {
+    "source": "mecattaf/gufo asr-native-input-rate: gufo-org/gufo#1869 plus the input sample rate PR (unreleased), Nix #sdk",
+    "commit": "0bbffa48a26574c6dda931136a2190b6080b04b3",
+    "extension_api": "0.3.84"
+  },
+  "gpu": "none: every step ran under the host's runtime-test wrapper without GPU devices",
+  "install_by_url": {
+    "rc": 0,
+    "listed": {
+      "version": "0.1.0",
+      "status": "ready",
+      "sourceKind": "git",
+      "revision": "aa2333282ac77d9525a6e8a2bbdd521d3defdb4b",
+      "digest": "506458db1f6d2e4a2b4c2f83054f1497c8c5d28d5882707c01c8ef1ec2bcf723"
+    },
+    "provider": {
+      "id": "vibevoice-asr",
+      "extension": "vibevoice_asr",
+      "available": true,
+      "reason": ""
+    },
+    "options_in_serve_asr_help": true
+  },
+  "clean_clone": {
+    "head": "aa2333282ac77d9525a6e8a2bbdd521d3defdb4b",
+    "changed_files": 0,
+    "registry_digest": "sha256:506458db1f6d2e4a2b4c2f83054f1497c8c5d28d5882707c01c8ef1ec2bcf723",
+    "digest_matches_install": true
+  },
+  "install_offline": {
+    "rc": 0,
+    "seconds": 9,
+    "provider": {
+      "id": "vibevoice-asr",
+      "extension": "vibevoice_asr",
+      "available": true,
+      "reason": ""
+    }
+  },
+  "cpu_tests_from_clone": {
+    "rc": 0,
+    "result": "100% tests passed out of 4"
+  }
+}
