@@ -17,7 +17,8 @@ model.
 
 ## Gufo compatibility
 
-`api_version` is `>= 0.3.84`. That API needs two Gufo pull requests:
+`api_version` is `>= 0.3.84` in 0.1.0 and `>= 0.3.97` in 0.1.1 (the `main`
+branch, not yet released). That API needs two Gufo pull requests:
 
 - gufo-org/gufo#1869: timed, speaker-attributed transcription results, and
   provider limits on duration and tokens.
@@ -25,8 +26,10 @@ model.
   uploads to this provider at 24 kHz, instead of 16 kHz upsampled.
 
 **No released Gufo satisfies this floor.** Until both PRs merge and a Gufo
-release carries API 0.3.84, build the Gufo this flake pins
-(`mecattaf/gufo` at `0bbffa48`, the two PRs stacked on gufo-org/gufo main).
+release carries their API, build the Gufo this flake pins: for 0.1.0,
+`mecattaf/gufo` at `0bbffa48`; for 0.1.1, `9c870733`, the two PRs rebased on
+gufo-org/gufo main after #1869's review, which added the provider default
+token budget and the `raw_model_text` opt-in that 0.1.1 uses.
 The floor and the pin will be reset to that release before the registry
 entry leaves draft (`docs/RELEASING.md`).
 
@@ -68,9 +71,10 @@ loads and the provider is available.
 The provider builds only into a Gufo built with HIP, on Linux. Against a Gufo
 without HIP, its target is skipped and the provider is not available.
 
-- **Gufo SDK** with extension API 0.3.84 or newer. Configure stops with a
-  message naming the missing target unless the SDK exports `hip::host`,
-  `roc::hipblas`, `roc::hipblaslt` and `gufo::qwen_family`.
+- **Gufo SDK** with extension API 0.3.84 or newer (0.3.97 for 0.1.1).
+  Configure stops with a message naming the missing target unless the SDK
+  exports `hip::host`, `roc::hipblas`, `roc::hipblaslt` and
+  `gufo::qwen_family`.
 - **The same compilers and ROCm** that built your Gufo: the HIP runtime,
   hipBLAS and hipBLASLt.
 - **AOTriton 0.14.50 with gfx115x attention images**, found as the pkg-config
@@ -107,8 +111,9 @@ curl http://127.0.0.1:8080/v1/audio/transcriptions \
   -F response_format=verbose_json -F max_tokens=32768
 ```
 
-Set `max_tokens` yourself; Gufo's default is 256. The prompt and the output
-budget must fit in `--context` together:
+From 0.1.1, a request without `max_tokens` gets 32,768, enough for an hour
+at the measured rate below; 0.1.0 gets Gufo's 256, so set it yourself there.
+The prompt and the output budget must fit in `--context` together:
 
 - the prompt is 7.5 tokens per second of audio, plus about 60, plus your
   `prompt` text;
@@ -117,7 +122,8 @@ budget must fit in `--context` together:
 
 At context 73728, an hour of audio leaves about 46,600 output tokens.
 `verbose_json` carries `segments`, each with `start`, `end`, `text` and, when
-the model gave one, `speaker`, plus `raw_model_text`.
+the model gave one, `speaker` (and, from 0.1.1's Gufo, an `id`), plus
+`raw_model_text`.
 
 | Option | Default | Meaning |
 |---|---|---|

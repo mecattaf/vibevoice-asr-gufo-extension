@@ -128,3 +128,15 @@ Before the registry pull request leaves draft:
    the GPU qualification in step 3.
 4. Point the draft registry entry at 0.1.1, and only then mark the pull
    request ready.
+
+### 0.1.1 so far
+
+Both Gufo PRs were rebased on gufo-org/gufo main, and #1869 answered its
+review. `mecattaf/gufo` at `9c870733563bf9213aa84ac65cfc288ea50ea65c` is
+#1869 with the input sample rate PR on top, extension API 0.3.97 there. The
+review added `AsrRunner::DefaultNewTokens()` and
+`TranscriptionResult::report_raw_model_text`, and the host now numbers
+segments. 0.1.1 overrides the first (32,768 tokens), sets the second, raises
+the floor to `>= 0.3.97` and pins that head in `flake.nix`. Steps 1 to 4
+above still apply once the PRs merge: the floor and the pin move to the
+merged revision, and 0.1.1 is tagged only then.

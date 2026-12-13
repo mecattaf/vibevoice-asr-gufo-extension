@@ -64,6 +64,10 @@ public:
   }
   std::string ModelId() const override { return "vibevoice-asr"; }
   std::string BackendName() const override { return "vibevoice-native-hip"; }
+  // A request without max_tokens (OpenAI clients omit it) gets enough for an
+  // hour at the measured maximum of 8.7 output tokens per second of audio;
+  // the prompt of an hour (about 27,060 tokens) plus this fits context 73728.
+  std::size_t DefaultNewTokens() const override { return 32768; }
   std::size_t MaximumNewTokens() const override { return 65536; }
   std::uint64_t MaximumAudioSeconds() const override { return 3600; }
   std::uint32_t InputSampleRate() const override { return kRate; }
@@ -175,6 +179,8 @@ public:
       result->timings.text_decoder_ms = Millis(generate);
       result->generated_token_count = result->generated_ids.size();
       result->decoded = tokenizer_.Decode(result->generated_ids, false);
+      // The model's JSON output is documented as raw_model_text.
+      result->report_raw_model_text = true;
       const auto plain = tokenizer_.Decode(result->generated_ids, true);
       const bool complete = !result->generated_ids.empty() &&
                             result->generated_ids.back() == kEosToken;
