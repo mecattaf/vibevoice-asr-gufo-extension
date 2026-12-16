@@ -64,10 +64,11 @@ public:
   }
   std::string ModelId() const override { return "vibevoice-asr"; }
   std::string BackendName() const override { return "vibevoice-native-hip"; }
-  // A request without max_tokens (OpenAI clients omit it) gets enough for an
-  // hour at the measured maximum of 8.7 output tokens per second of audio;
-  // the prompt of an hour (about 27,060 tokens) plus this fits context 73728.
-  std::size_t DefaultNewTokens() const override { return 32768; }
+  // For a request that names no budget: OpenAI clients omit max_tokens, and
+  // gufo transcribe and realtime turns use this too.
+  std::size_t DefaultNewTokens() const override {
+    return DefaultTokenBudget(context_capacity_);
+  }
   std::size_t MaximumNewTokens() const override { return 65536; }
   std::uint64_t MaximumAudioSeconds() const override { return 3600; }
   std::uint32_t InputSampleRate() const override { return kRate; }
@@ -91,23 +92,23 @@ public:
             "execution failure; unload/reload required");
       if (stopped && stopped())
         throw std::runtime_error("VibeVoice transcription cancelled");
-      if (request.wav.empty() == request.pcm16k.empty())
-        throw std::invalid_argument("VibeVoice needs exactly one audio source");
-      if (request.max_new_tokens == 0 || request.max_new_tokens > 65536)
-        throw std::invalid_argument("VibeVoice token budget must be1..65536");
+      // Serve passes uploads and committed realtime buffers as WAV at
+      // InputSampleRate(); gufo transcribe passes the file at its own rate.
+      // pcm16k is for 16 kHz providers only.
+      if (request.wav.empty())
+        throw std::invalid_argument("VibeVoice needs WAV audio");
+      if (request.max_new_tokens == 0)
+        throw std::invalid_argument("VibeVoice token budget must be positive");
       const auto decode = Clock::now();
-      std::vector<float> audio;
-      if (!request.wav.empty()) {
-        const core::AudioLimits limits{.max_channels = 8,
-                                       .min_sample_rate = 8000,
-                                       .max_sample_rate = 192000,
-                                       .max_seconds = 3600,
-                                       .max_pcm_bits = 32,
-                                       .downmix_mono = true};
-        const auto decoded = core::DecodeAudio(request.wav, limits, stopped);
-        audio = core::Resample(decoded.samples, decoded.sample_rate, kRate);
-      } else
-        audio = core::Resample(request.pcm16k, 16000, kRate);
+      const core::AudioLimits limits{.max_channels = 8,
+                                     .min_sample_rate = 8000,
+                                     .max_sample_rate = 192000,
+                                     .max_seconds = MaximumAudioSeconds(),
+                                     .max_pcm_bits = 32,
+                                     .downmix_mono = true};
+      const auto decoded = core::DecodeAudio(request.wav, limits, stopped);
+      const auto audio =
+          core::Resample(decoded.samples, decoded.sample_rate, kRate);
       result->sample_rate = kRate;
       result->audio_samples = audio.size();
       result->timings.decode_audio_ms = Millis(decode);
@@ -133,10 +134,14 @@ public:
       const auto prompt =
           tokenizer_.Prompt(normalized.size() / kHop,
                             static_cast<double>(audio.size()) / kRate, context);
+      result->prompt_tokens = prompt.size();
       if (prompt.size() > context_capacity_ ||
           request.max_new_tokens > context_capacity_ - prompt.size())
         throw std::invalid_argument(
-            "VibeVoice prompt plus output budget exceeds configured context");
+            "VibeVoice prompt of " + std::to_string(prompt.size()) +
+            " tokens plus output budget of " +
+            std::to_string(request.max_new_tokens) + " exceeds --context " +
+            std::to_string(context_capacity_));
       const auto encode = Clock::now();
       const float* embeddings;
       try {
@@ -152,6 +157,7 @@ public:
         throw;
       }
       result->timings.audio_encoder_ms = Millis(encode);
+      result->audio_tokens = encoder_.tokens();
       std::string published;
       const auto callback = [&](std::span<const std::uint32_t> ids) {
         if (stopped && stopped())
@@ -186,19 +192,17 @@ public:
                             result->generated_ids.back() == kEosToken;
       result->incomplete = !complete;
       try {
-        ParseTranscript(plain, static_cast<double>(audio.size()) / kRate,
-                        result);
+        ParseTranscript(plain, result);
         result->alignment_status = complete ? "complete" : "partial";
       } catch (const std::exception& failure) {
-        // Preserve the actual failed model output, with no repaired JSON or
-        // invented speaker/time rows. The caller retains it as a candidate.
-        result->text = plain;
+        // No repaired JSON and no invented speaker or time rows.
+        result->text = FallbackText(plain, complete);
         result->incomplete = true;
         result->alignment_status = "unavailable";
         result->timestamp_failure_reason =
             std::string("native structured output: ") + failure.what();
       }
-      if (!complete && !result->timestamp_failure_reason)
+      if (!complete)
         result->timestamp_failure_reason =
             "native decoder did not reach end-of-turn within output budget";
       if (request.on_text && (!result->text.starts_with(published) ||

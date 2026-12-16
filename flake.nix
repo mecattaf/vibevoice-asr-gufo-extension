@@ -1,10 +1,8 @@
 {
   description = "vibevoice_asr: Microsoft VibeVoice-ASR on AMD GPUs (HIP), as a Gufo extension";
-  # Gufo with gufo-org/gufo#1869 (timed speaker-attributed ASR results) and the
-  # provider input sample rate PR (gufo-org/gufo#1870) stacked on it, after
-  # #1869's review (extension API 0.3.97 at this head). Re-pinned to a merged
-  # gufo-org/gufo revision before 0.1.1 is tagged (docs/RELEASING.md).
-  inputs.gufo.url = "github:mecattaf/gufo/9c870733563bf9213aa84ac65cfc288ea50ea65c";
+  # gufo-org/gufo main, extension API 0.3.110: the revision this release was
+  # built and measured with, and extension.json's api_version floor.
+  inputs.gufo.url = "github:gufo-org/gufo/e7b6c36e4227e13cd8a37883b9be7eee1d4d118e";
   inputs.nixpkgs.follows = "gufo/nixpkgs";
   nixConfig = {
     extra-substituters = [ "https://gufo.cachix.org" ];
@@ -76,7 +74,7 @@
             python3 - <<'PY'
             import json
             value = json.load(open("diagnose.json"))
-            assert value["extensionApiVersion"] == "0.3.97", value
+            assert value["extensionApiVersion"] == "0.3.110", value
             built = [e for e in value["builtExtensions"] if e["name"] == "vibevoice_asr"]
             assert len(built) == 1 and built[0]["source"].startswith("module:"), value
             providers = {p["id"]: p for p in value["providers"]}

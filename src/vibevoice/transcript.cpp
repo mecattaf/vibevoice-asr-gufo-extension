@@ -32,12 +32,6 @@ void Append(std::string& text, std::string_view content) {
     text += ' ';
   text.append(content);
 }
-bool KnownNonlexicalEvent(std::string_view content) {
-  content = Trim(content);
-  return content == "[Silence]" || content == "[Environmental Sounds]" ||
-         content == "[Human Sounds]" || content == "[Music]" ||
-         content == "[Footsteps]" || content == "[Noise]";
-}
 std::optional<std::string> Speaker(const json::Value& row) {
   const auto* v = row.find("Speaker");
   if (!v || v->is_null())
@@ -52,42 +46,13 @@ std::optional<std::string> Speaker(const json::Value& row) {
     return v->dump();
   throw std::invalid_argument("invalid native VibeVoice speaker");
 }
-}  // namespace
-void ParseTranscript(std::string_view decoded, double duration,
-                     ext::TranscriptionResult* result) {
-  if (!result || !std::isfinite(duration) || duration < 0)
-    throw std::invalid_argument("invalid transcript destination/duration");
-  const auto root = json::parse(Payload(decoded));
-  if (!root.is_array())
-    throw std::invalid_argument("VibeVoice output is not a JSON array");
-  std::vector<ext::TranscriptionSegment> segments;
-  std::string text;
-  for (const auto& row : root.items()) {
-    const auto content = Text(row);
-    const auto* a = row.find("Start");
-    const auto* b = row.find("End");
-    if (!a || !b || !a->is_number() || !b->is_number())
-      throw std::invalid_argument(
-          "VibeVoice record requires native numeric Start/End");
-    const double start = a->as_double(), end = b->as_double();
-    if (!std::isfinite(start) || !std::isfinite(end) || start < 0 ||
-        end < start || end > duration)
-      throw std::invalid_argument(
-          "VibeVoice native timestamp outside audio bounds");
-    if (start == end && !KnownNonlexicalEvent(content))
-      throw std::invalid_argument(
-          "VibeVoice zero-duration record requires a known nonlexical event");
-    segments.push_back({start, end, content, Speaker(row)});
-    Append(text, content);
-  }
-  result->text = std::string(Trim(text));
-  result->segments = std::move(segments);
-  result->segment_timestamp_source = ext::TranscriptionTimestampSource::kNative;
-}
-std::string CompletePrefixText(std::string_view decoded) {
-  auto s = Payload(decoded);
+struct Scanned {
+  std::string text;       // of the complete records at the start
+  std::string_view rest;  // everything after them
+};
+Scanned ScanRecords(std::string_view s) {
   if (s.empty() || s.front() != '[')
-    return {};
+    return {{}, s};
   std::string text;
   std::size_t first = 1;
   while (first < s.size()) {
@@ -116,7 +81,7 @@ std::string CompletePrefixText(std::string_view decoded) {
         ++depth;
       else if (c == '}' || c == ']') {
         if (!depth)
-          return text;
+          break;
         if (--depth == 0) {
           ++end;
           complete = true;
@@ -134,6 +99,39 @@ std::string CompletePrefixText(std::string_view decoded) {
     }
     first = end;
   }
-  return std::string(Trim(text));
+  return {std::string(Trim(text)), Trim(s.substr(first))};
+}
+}  // namespace
+void ParseTranscript(std::string_view decoded,
+                     ext::TranscriptionResult* result) {
+  if (!result)
+    throw std::invalid_argument("null transcript destination");
+  const auto root = json::parse(Payload(decoded));
+  if (!root.is_array())
+    throw std::invalid_argument("VibeVoice output is not a JSON array");
+  std::vector<ext::TranscriptionSegment> segments;
+  std::string text;
+  for (const auto& row : root.items()) {
+    const auto content = Text(row);
+    const auto* a = row.find("Start");
+    const auto* b = row.find("End");
+    if (!a || !b || !a->is_number() || !b->is_number())
+      throw std::invalid_argument(
+          "VibeVoice record requires native numeric Start/End");
+    segments.push_back({a->as_double(), b->as_double(), content, Speaker(row)});
+    Append(text, content);
+  }
+  result->text = std::string(Trim(text));
+  result->segments = std::move(segments);
+  result->segment_timestamp_source = ext::TranscriptionTimestampSource::kNative;
+}
+std::string CompletePrefixText(std::string_view decoded) {
+  return ScanRecords(Payload(decoded)).text;
+}
+std::string FallbackText(std::string_view decoded, bool finished) {
+  auto [text, rest] = ScanRecords(Payload(decoded));
+  if (finished && !rest.empty() && rest != "]")
+    Append(text, rest);
+  return text;
 }
 }  // namespace gufo::models::vibevoice

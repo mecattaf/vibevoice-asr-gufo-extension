@@ -28,6 +28,13 @@ int main(int argc, char** argv) {
   for (auto mode : {"eager", "math", "aotriton"})
     assert(v::AttentionModeName(v::ParseAttentionMode(mode)) == mode);
   Reject([] { (void)v::ParseAttentionMode("sdpa"); });
+
+  // The default budget and the prompt of the recordings it is for fit the
+  // context: gufo transcribe's default, and production's with one hour.
+  assert(v::DefaultTokenBudget(1024) == 512);
+  assert(v::DefaultTokenBudget(73728) == 32768);
+  assert(v::DefaultTokenBudget(73728) + 3600 * v::kRate / v::kHop + 1024 <=
+         73728);
   auto generation = v::ReadJson(std::filesystem::path(argv[1]).parent_path() /
                                 "generation_config.json");
   v::ValidateGenerationConfig(generation);
@@ -67,7 +74,7 @@ int main(int argc, char** argv) {
       "assistant\n[{\"Start\":0,\"End\":1.2,\"Speaker\":0,\"Content\":\"hello "
       "hello\"},{\"Start\":0.8,\"End\":1.4,\"Speaker\":1,\"Content\":\"yes\"},{"
       "\"Start\":1.4,\"End\":2,\"Content\":\"[Footsteps]\"}]";
-  v::ParseTranscript(json, 2, &result);
+  v::ParseTranscript(json, &result);
   assert(result.text == "hello hello yes [Footsteps]");
   assert(result.segments.size() == 3);
   assert(!result.segments[2].speaker);
@@ -77,31 +84,39 @@ int main(int argc, char** argv) {
                                "yes\"}, {\"Content\":\"unfinished") ==
          "quote \" } [ yes");
   assert(v::CompletePrefixText(json) == result.text);
-  const auto before = result.text;
-  Reject([&] {
-    v::ParseTranscript("[{\"Start\":0,\"End\":3,\"Content\":\"bad\"}]", 2,
-                       &result);
-  });
-  assert(result.text == before);
-  Reject([&] {
-    v::ParseTranscript(
-        "[{\"Start\":1,\"End\":1,\"Speaker\":0,\"Content\":\"speech\"}]", 2,
-        &result);
-  });
-  assert(result.text == before);
+  // Times pass through as written; Gufo clamps or rejects them.
   gufo::ext::TranscriptionResult point;
-  v::ParseTranscript("[{\"Start\":1,\"End\":1,\"Content\":\"[Human Sounds]\"}]",
-                     2, &point);
-  assert(point.segments.size() == 1 && point.segments[0].start == 1 &&
+  v::ParseTranscript(
+      "[{\"Start\":1,\"End\":1,\"Content\":\"[Human Sounds]\"},"
+      "{\"Start\":1.5,\"End\":2.05,\"Speaker\":0,\"Content\":\"end\"}]",
+      &point);
+  assert(point.segments.size() == 2 && point.segments[0].start == 1 &&
          point.segments[0].end == 1 && !point.segments[0].speaker);
-  assert(point.text == "[Human Sounds]");
-  Reject([&] {
-    v::ParseTranscript(
-        "[{\"Start\":0,\"End\":1,\"Speaker\":-1,\"Content\":\"bad\"}]", 2,
-        &result);
-  });
-  Reject([&] {
-    v::ParseTranscript("[{\"Start\":0,\"End\":1,\"Content\":\"truncated\"}", 2,
-                       &result);
-  });
+  assert(point.segments[1].end == 2.05);
+  assert(point.text == "[Human Sounds] end");
+
+  // A failed parse leaves the result alone.
+  const auto before = result.text;
+  for (const char* bad :
+       {"[{\"Start\":0,\"End\":1,\"Speaker\":-1,\"Content\":\"bad\"}]",
+        "[{\"Start\":0,\"Content\":\"no end\"}]",
+        "[{\"Start\":0,\"End\":1,\"Content\":\"kept\"},{\"Start\":1,\"En",
+        "not json"}) {
+    Reject([&] { v::ParseTranscript(bad, &result); });
+    assert(result.text == before && result.segments.size() == 3);
+  }
+  // The text then reported starts with what was streamed. Output cut by the
+  // budget ends with the last complete record; malformed output of a model
+  // that finished keeps its remainder.
+  const std::string cut =
+      "[{\"Start\":0,\"End\":1,\"Content\":\"kept\"}, {\"Start\":1,\"En";
+  assert(v::CompletePrefixText(cut) == "kept");
+  assert(v::FallbackText(cut, false) == "kept");
+  assert(v::FallbackText(cut, true) == "kept {\"Start\":1,\"En");
+  assert(v::FallbackText("[{\"Start\":0,\"Content\":\"no end\"}]", true) ==
+         "no end");
+  assert(v::FallbackText("[{\"Content\":\"a \"quoted\" word\"}]", true) ==
+         "{\"Content\":\"a \"quoted\" word\"}]");
+  assert(v::FallbackText("not json", true) == "not json");
+  assert(v::FallbackText("[{\"Start\":0", false).empty());
 }

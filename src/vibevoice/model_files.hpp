@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <filesystem>
 #include <functional>
 #include <gufo/ext/json.hpp>
@@ -19,6 +20,14 @@ inline constexpr std::size_t kHop = 3200;
 inline constexpr std::uint32_t kRate = 24000;
 inline constexpr std::uint32_t kAudioToken = 151648;
 inline constexpr std::uint32_t kEosToken = 151643;
+
+// The output budget of a request that names none, fitted to --context. The
+// prompt holds 7.5 tokens per second of audio and the model writes 6.7 to 8.7,
+// so half the context serves the longest recording that fits it. 32768 tokens
+// are enough for the one-hour maximum.
+constexpr std::size_t DefaultTokenBudget(std::size_t context) {
+  return std::min<std::size_t>(context / 2, 32768);
+}
 
 struct TensorView {
   gufo::safetensors::Dtype dtype{};
