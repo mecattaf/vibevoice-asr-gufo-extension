@@ -4,12 +4,17 @@ Every number on this page comes from a JSON file in `docs/artifacts/`. Host
 paths in those files are replaced with `<bench>`, `<models>`, `<nix-store>`,
 `<user-profile>` and `<host>`. Nothing else is changed.
 
-## What was measured, and what was not
+## What was measured, and with which version
 
-These runs used this provider's code, inside the combined `call_diarization`
-module that preceded this repository. The host was the deployed Gufo 0.41.0
-with local patches, on one AMD Radeon 8060S (Strix Halo, gfx1151). The
-production configuration was:
+| Results | Code | Gufo |
+|---|---|---|
+| [0.1.2 on the GPU](#012-on-the-gpu) and the 0.1.2 row of [Draft exactness and speed](#draft-exactness-and-speed) | this repository's 0.1.2 source | gufo-org/gufo main at `e7b6c36e`, extension API 0.3.110 |
+| Everything labelled "before 0.1.0" | the same provider inside the combined `call_diarization` module that preceded this repository | 0.41.0 with local patches |
+
+0.1.0 and 0.1.1 were compiled and CPU-tested, never run on a GPU.
+
+All runs used one AMD Radeon 8060S (Strix Halo, gfx1151) and, unless a table
+says otherwise, the production configuration:
 
 - `microsoft/VibeVoice-ASR-HF` at `f22241c2`, original BF16 weights;
 - context 73728;
@@ -18,43 +23,47 @@ production configuration was:
 - seed 0;
 - the DFlash2 draft (`Ar4ikov/VibeVoice-ASR-DFlash2-Drafter` at `795e2a5d`).
 
-This repository is a cut of that code. It drops the streaming model and its
-session API, and it targets Gufo extension API 0.3.84 (gufo-org/gufo#1869
-plus the input sample rate PR) instead of the patched 0.41.0. The offline
-arithmetic is meant to be unchanged.
+## 0.1.2 on the GPU
 
-**This exact tree has not yet been run on a GPU.** It has been compiled and
-its CPU tests run. Re-running the production check below against a build of
-this repository is a pending release step (`docs/RELEASING.md`).
+Source: `artifacts/release-gpu-check.json`.
 
-## Production check
+The module was installed from this repository with `gufo extension install`
+and served by the pinned Gufo on a private loopback port. Three AMI fixtures
+were sent with the post-call client's request: its default English
+business-call prompt, `verbose_json` and its own `max_tokens`.
 
-Source: `artifacts/production-check.json`.
+| Run | DER (zero collar / ±250 ms) | cpWER | Output tokens | Request time |
+|---|---|---|---|---|
+| Overlap (ES2004a, 300 s) | 37.89% / 29.43% | 20.70% (147 / 710 words) | 2,596 | 86 s |
+| Whole (ES2004a, 1,049 s) | 28.61% / 18.30% | 20.58% (546 / 2,653) | 7,425 | 446 s |
+| Holdout IS1009a (600 s) | 31.40% / 21.24% | 25.59% (345 / 1,348) | 4,049 | 180 s |
 
-The production check ran three AMI fixtures through the deployed client
-(call-diarize 2.0.0), its default English business-call prompt, and the
-deployed llama-swap route to Gufo. Both components reported HIP execution on
-the GPU (`execution_verified: true`, `cpu_fallback: false`), and the draft
-was active.
-
-| Run | DER (zero collar / ±250 ms) | cpWER | Notes |
-|---|---|---|---|
-| Overlap (ES2004a, 300 s) | 37.89% / 29.43% | 20.70% (147 / 710 words) | 2,596 tokens, 97 s |
-| Whole (ES2004a, 1,049 s) | 28.61% / 18.30% | 20.58% (546 / 2,653) | 7,425 tokens, 444 s; one speakerless segment |
-| Holdout IS1009a (600 s) | 31.40% / 21.24% | 25.59% (345 / 1,348) | 4,049 tokens, 178 s; one speakerless segment |
-
-- The times are the HTTP request time for the whole recording.
-- In the whole and holdout runs, the model labelled 5 speakers where the
-  reference has 4.
-- Each of those runs has one segment without a speaker:
-  - whole, 477.79 to 480.41 s;
-  - holdout, 238.40 to 242.96 s.
-
-  Both segments read `[Unintelligible Speech]`. The client flags such output
-  for review rather than publishing it as canonical.
-- **tcpWER is not reported.** VibeVoice-ASR returns segment timestamps, not
-  word timestamps. The scorer records "no native or forced-aligned word
-  timestamps" and leaves tcpWER unscored.
+- **GPU execution.** Both encoders and the decoder report
+  `execution_verified: true` and `cpu_fallback: false`.
+- **Same output as before.** Text, raw model text, segments, token counts and
+  scores equal the production check below, field for field. Only the
+  provenance string, which names the module, and the new segment `id`
+  differ.
+- **Without `max_tokens`.** The whole recording gives the same response as
+  with it. The overlap crop streamed without it ends in a
+  `transcript.text.done` event equal to the buffered response.
+- **Speakers.** The model labels four speakers in each recording, as the
+  reference does. The scorer counts five streams for the whole recording and
+  the holdout, because it puts speech without a speaker label in a stream of
+  its own.
+- **Segments without a speaker.** Events such as `[Human Sounds]` and
+  `[Music]` have none: 12 of 72 segments in the overlap crop, 25 of 177 in the
+  whole recording and 11 of 100 in the holdout. One `[Unintelligible Speech]`
+  segment has none either in the whole recording (477.79 to 480.41 s) and in
+  the holdout (238.40 to 242.96 s). The post-call client flags those two
+  responses for review.
+- **Request shapes**, on clips of 30 s: `json`, `text`, `verbose_json`, a
+  budget that cuts the output, two requests at once, a cancelled request, a
+  48 kHz stereo file, and a committed realtime buffer.
+- **`gufo transcribe`** completes a 30 s clip with no options, at its default
+  context of 1024, and a 75 s clip with `--context 2048`.
+- **Audio rate.** In a diagnostic build that logs its input, every upload and
+  the realtime buffer arrived as 24 kHz mono float32 WAV.
 
 Scoring details:
 
@@ -65,22 +74,43 @@ Scoring details:
 - **Tools:** cpWER from meeteval 0.4.3; DER from pyannote.metrics 4.3.0.
 - **Normalization:** text is lowercased and reduced to ASCII alphanumerics
   and internal apostrophes.
+- **tcpWER is not reported.** VibeVoice-ASR returns segment timestamps, not
+  word timestamps.
 
-Each score records the SHA-256 of its scorer, reference and hypothesis.
+Each score records the SHA-256 of its scorer, reference and hypothesis. The
+production check below was scored the same way.
 
-## The results reproduce the pre-deployment qualification
+## Production check (before 0.1.0)
+
+Source: `artifacts/production-check.json`.
+
+The production check ran the same three fixtures through the deployed client
+(call-diarize 2.0.0) and the deployed llama-swap route to Gufo. Both
+components reported HIP execution on the GPU (`execution_verified: true`,
+`cpu_fallback: false`), and the draft was active.
+
+| Run | DER (zero collar / ±250 ms) | cpWER | Notes |
+|---|---|---|---|
+| Overlap (ES2004a, 300 s) | 37.89% / 29.43% | 20.70% (147 / 710 words) | 2,596 tokens, 97 s |
+| Whole (ES2004a, 1,049 s) | 28.61% / 18.30% | 20.58% (546 / 2,653) | 7,425 tokens, 444 s |
+| Holdout IS1009a (600 s) | 31.40% / 21.24% | 25.59% (345 / 1,348) | 4,049 tokens, 178 s |
+
+The times are the HTTP request time for the whole recording.
+
+## Plain and drafted responses are equal (before 0.1.0)
 
 Source: `artifacts/reproduction.json`.
 
-For all three fixtures, the production responses equal the pre-deployment
-qualification responses field for field: text, raw model text, segments,
-generated token count and duration. The qualification ran with context 32768
+For all three fixtures, the responses of the production check equal those of
+an earlier qualification field for field: text, raw model text, segments,
+generated token count and duration. That qualification ran with context 32768
 and no draft. Its request times were 243 s, 676 s and 385 s, against 97 s,
 444 s and 178 s with the draft.
 
 ## Draft exactness and speed
 
-Source: `artifacts/dflash-parity.json`.
+Sources: `artifacts/release-gpu-check.json` (0.1.2) and
+`artifacts/dflash-parity.json` (before 0.1.0).
 
 The draft proposes 8 tokens. The BF16 target verifies them with the
 arithmetic of its own one-token step, so the output must not change.
@@ -89,20 +119,21 @@ The parity check ran the provider's component trace tool
 (`tests/vibevoice/component_trace.cpp`) with and without the draft. It used
 the same waveform and prompt, at context 73728 with AOTriton attention.
 
-| Input | Tokens | Identical IDs | Decode, plain / drafted | Speed-up |
-|---|---|---|---|---|
-| 300 s (overlap, mean noise) | 2,596 | yes | 183.89 s / 89.65 s | 2.05× |
-| 75 s (mean noise) | 609 | yes | 40.39 s / 14.63 s | 2.76× |
-| 3 s (sampled noise) | 26 | yes | 2.27 s / 0.78 s | 2.90× |
+| Version | Input | Tokens | Identical IDs | Decode, plain / drafted | Speed-up |
+|---|---|---|---|---|---|
+| 0.1.2 | 300 s (overlap, mean noise) | 2,596 | yes | 194.21 s / 77.78 s | 2.50× |
+| before 0.1.0 | 300 s (overlap, mean noise) | 2,596 | yes | 183.89 s / 89.65 s | 2.05× |
+| before 0.1.0 | 75 s (mean noise) | 609 | yes | 40.39 s / 14.63 s | 2.76× |
+| before 0.1.0 | 3 s (sampled noise) | 26 | yes | 2.27 s / 0.78 s | 2.90× |
 
 - On the 300 s input, the draft cycles accepted 2,150 of the 2,596 tokens in
-  445 cycles.
-- At every length, verifying 1, 2, 4 or 8 rows at once gave rows bitwise
-  equal to the one-row decode.
-- On the 300 s input, the plain decoder's raw text equals the qualified HTTP
-  response byte for byte.
+  445 cycles, and the token IDs of both versions are the same.
+- In every row, verifying 1, 2, 4 or 8 rows at once gave rows bitwise equal to
+  the one-row decode.
+- On the 300 s input, the plain decoder's raw text equals the HTTP response
+  byte for byte.
 
-## Ablations (overlap fixture, 300 s)
+## Ablations (overlap fixture, 300 s, before 0.1.0)
 
 Source: `artifacts/ablations.json`.
 
@@ -125,7 +156,7 @@ default because it is deterministic and matches the official encoder mean.
 On this one fixture it is not better or worse than the original
 implementation by any margin that matters.
 
-## Compared with NVIDIA Nemotron 3.5 Transcribe
+## Compared with NVIDIA Nemotron 3.5 Transcribe (before 0.1.0)
 
 Source: `artifacts/comparison-nemotron.json`, copied from the `call_diarization`
 extension's production check (mecattaf/call-diarization-gufo-extension). It
@@ -151,5 +182,5 @@ audio:
   developed.
 
 This is two meetings in one domain and one language. It is not a general
-accuracy claim. The 16 kHz recordings also cannot show what the 8–12 kHz band
-adds, which the input sample rate PR now delivers to the 24 kHz encoders.
+accuracy claim. Gufo delivers audio to this provider at 24 kHz, but 16 kHz
+recordings cannot show what the band above 8 kHz adds.

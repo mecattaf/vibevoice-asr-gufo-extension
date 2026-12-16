@@ -44,6 +44,9 @@ another account is not a fallback.
      with the production configuration: context 73728, the defaults, and
      `--vibevoice-draft`. Send the overlap crop, the whole ES2004a fixture
      and the IS1009a holdout, with the post-call client's default prompt.
+   - Send the whole fixture again without `max_tokens`. Also check
+     `response_format` json and text, the `stream=true` done event, a committed
+     realtime buffer, and `gufo transcribe` on a short clip with no options.
    - Score them as in QUALITY.md, compare the responses field by field with
      `artifacts/production-check.json`, and record
      `docs/artifacts/release-gpu-check.json`.
@@ -94,8 +97,8 @@ another account is not a fallback.
    - Rebase on upstream `main`, regenerate `index.json`, push to the fork,
      and open one pull request touching exactly
      `extensions/vibevoice_asr.json` and `index.json`.
-   - While the floor names an unmerged Gufo change, open it as a draft that
-     says so in its first line.
+   - While no tagged Gufo release carries the API floor, the entry's notes and
+     the pull request say that it needs a Gufo built from `main`.
    - Verify the author. A registry pull request is a submission, not a
      listing.
 
@@ -103,40 +106,18 @@ Never edit a merged release in place. A fix gets a new source commit, a new
 version and a new reviewed release. Recompute the digest after the final
 source change; local untracked files alter the tree digest too.
 
-## 0.1.0, gufo-org/gufo#1869 and the input sample rate PR
+## Gufo revisions
 
-0.1.0 was built, installed as a module and CPU-tested against Gufo
-`mecattaf/gufo` at `0bbffa48a26574c6dda931136a2190b6080b04b3`. That is
-gufo-org/gufo#1869 with the input sample rate PR on top, at extension API
-0.3.84.
+| Release | Gufo it was built with | Extension API | GPU run of this repository's build |
+|---|---|---|---|
+| 0.1.2 | gufo-org/gufo main at `e7b6c36e` | 0.3.110 | yes, `artifacts/release-gpu-check.json` |
+| 0.1.1 | `mecattaf/gufo` at `9c870733`, before #1869 and #1870 merged | 0.3.97 | none |
+| 0.1.0 | `mecattaf/gufo` at `0bbffa48`, before #1869 and #1870 merged | 0.3.84 | none |
 
-**It has not run on a GPU.** QUALITY.md's numbers come from the same
-provider code in its previous, combined module on a patched Gufo 0.41.0.
+0.1.0 and 0.1.1 were never listed in the registry and are not supported.
 
-Before the registry pull request leaves draft:
-
-1. Wait for both Gufo PRs to merge and for a Gufo release that carries them.
-   Note its extension API revision; other change records can move it from
-   0.3.84.
-2. Make the source change, which is a patch release (0.1.1), not an edit of
-   0.1.0, even when the number stays 0.3.84:
-   - set `api_version` to that revision;
-   - re-pin `flake.nix` to the merged gufo-org/gufo revision, and refresh
-     `flake.lock`;
-   - update the README's "Gufo compatibility" and "Install".
-3. Repeat steps 3 to 7 above for 0.1.1 against that Gufo release, including
-   the GPU qualification in step 3.
-4. Point the draft registry entry at 0.1.1, and only then mark the pull
-   request ready.
-
-### 0.1.1 so far
-
-Both Gufo PRs were rebased on gufo-org/gufo main, and #1869 answered its
-review. `mecattaf/gufo` at `9c870733563bf9213aa84ac65cfc288ea50ea65c` is
-#1869 with the input sample rate PR on top, extension API 0.3.97 there. The
-review added `AsrRunner::DefaultNewTokens()` and
-`TranscriptionResult::report_raw_model_text`, and the host now numbers
-segments. 0.1.1 overrides the first (32,768 tokens), sets the second, raises
-the floor to `>= 0.3.97` and pins that head in `flake.nix`. Steps 1 to 4
-above still apply once the PRs merge: the floor and the pin move to the
-merged revision, and 0.1.1 is tagged only then.
+Each release targets the current Gufo `main`, or the newest Gufo release once
+one carries the API it needs. To move to a newer Gufo, set `api_version` in
+`extension.json` to its extension API, re-pin `flake.nix` and `flake.lock`,
+update the README's "Gufo compatibility", and go through the checklist from
+step 2 as a new version.

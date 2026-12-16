@@ -1,0 +1,61 @@
+{
+  "schema": "vibevoice_asr.install-verification.v1",
+  "version": "0.1.2",
+  "commit": "21c61bddc3877acc1c252750765b151b72642674",
+  "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
+  "date": "2026-12-16",
+  "note": "This is the source commit of 0.1.2. The release commit adds only README.md, docs/ and this file; its own install check is in the release notes.",
+  "gufo": {
+    "source": "gufo-org/gufo main (no tagged release carries this API yet), Nix #sdk",
+    "commit": "e7b6c36e4227e13cd8a37883b9be7eee1d4d118e",
+    "extension_api": "0.3.110"
+  },
+  "gpu": "none: every step ran under the host's runtime-test wrapper without GPU devices; the GPU run is in release-gpu-check.json",
+  "install_by_url": {
+    "rc": 0,
+    "seconds": 10,
+    "listed": {
+      "version": "0.1.2",
+      "status": "ready",
+      "sourceKind": "git",
+      "revision": "21c61bddc3877acc1c252750765b151b72642674",
+      "digest": "afff9943d0787574c66002d452c2b303512af9ba625a3d3bd7ffd456c3b949fa"
+    },
+    "module_sha256": "e92f37aa7b945b5ccef67ab87b7728b886cdad1d5a57e4e0abce1dcb1c9e5e9f",
+    "provider": {
+      "id": "vibevoice-asr",
+      "extension": "vibevoice_asr",
+      "available": true,
+      "reason": ""
+    },
+    "options_in_serve_asr_help": true,
+    "options_in_transcribe_help": true,
+    "compiler_warnings_from_this_source": 0
+  },
+  "clean_clone": {
+    "head": "21c61bddc3877acc1c252750765b151b72642674",
+    "changed_files": 0,
+    "registry_digest": "sha256:afff9943d0787574c66002d452c2b303512af9ba625a3d3bd7ffd456c3b949fa",
+    "digest_matches_install": true
+  },
+  "install_offline": {
+    "rc": 0,
+    "seconds": 15,
+    "network": "unshared (unshare -rn)",
+    "provider": {
+      "id": "vibevoice-asr",
+      "extension": "vibevoice_asr",
+      "available": true,
+      "reason": ""
+    }
+  },
+  "cpu_tests_from_clone": {
+    "rc": 0,
+    "result": "100% tests passed out of 4"
+  },
+  "nix_flake_check": "all checks passed (module-loads)",
+  "model_lock_check": {
+    "tool": "Gufo tools/models/lock.py --check",
+    "rc": 0
+  }
+}

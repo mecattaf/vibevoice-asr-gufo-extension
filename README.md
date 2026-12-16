@@ -17,27 +17,24 @@ model.
 
 ## Gufo compatibility
 
-`api_version` is `>= 0.3.84` in 0.1.0 and `>= 0.3.97` in 0.1.1 (the `main`
-branch, not yet released). That API needs two Gufo pull requests:
+`api_version` is `>= 0.3.110`. **No tagged Gufo release carries that API yet**
+(v0.42.0 has 0.3.92), so build Gufo from `main`, at
+`e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` or later. This release was built
+and measured with exactly that revision, and `flake.nix` pins it. Older Gufo
+versions are not supported.
+
+The provider uses two changes that are merged in Gufo:
 
 - gufo-org/gufo#1869: timed, speaker-attributed transcription results, and
-  provider limits on duration and tokens.
-- The provider input sample rate PR (gufo-org/gufo#1870). It delivers
-  uploads to this provider at 24 kHz, instead of 16 kHz upsampled.
-
-**No released Gufo satisfies this floor.** Until both PRs merge and a Gufo
-release carries their API, build the Gufo this flake pins: for 0.1.0,
-`mecattaf/gufo` at `0bbffa48`; for 0.1.1, `9c870733`, the two PRs rebased on
-gufo-org/gufo main after #1869's review, which added the provider default
-token budget and the `raw_model_text` opt-in that 0.1.1 uses.
-The floor and the pin will be reset to that release before the registry
-entry leaves draft (`docs/RELEASING.md`).
+  provider limits on duration and tokens;
+- gufo-org/gufo#1870: the provider input sample rate, so the server delivers
+  uploads and realtime audio at the model's 24 kHz.
 
 The tokenizer comes from Gufo's experimental Qwen family header
 (`<gufo/ext/families/qwen/text/tokenizer.hpp>`, `gufo::qwen_family`). That
-header is outside the extension API's compatibility promise. A Gufo update
-inside the API range can therefore still break the build; rebuild and run the
-tests after upgrading.
+header is outside the extension API's compatibility promise, so a Gufo update
+inside the API range can still break the build. Rebuild and run the tests
+after upgrading.
 
 ## Install
 
@@ -71,7 +68,7 @@ loads and the provider is available.
 The provider builds only into a Gufo built with HIP, on Linux. Against a Gufo
 without HIP, its target is skipped and the provider is not available.
 
-- **Gufo SDK** with extension API 0.3.84 or newer (0.3.97 for 0.1.1).
+- **Gufo SDK** with extension API 0.3.110 or newer.
   Configure stops with a message naming the missing target unless the SDK
   exports `hip::host`, `roc::hipblas`, `roc::hipblaslt` and
   `gufo::qwen_family`.
@@ -108,22 +105,40 @@ gufo serve --port 8080 asr --model vibevoice-asr --context 73728 \
 ```sh
 curl http://127.0.0.1:8080/v1/audio/transcriptions \
   -F file=@call.wav -F model=vibevoice-asr \
-  -F response_format=verbose_json -F max_tokens=32768
+  -F response_format=verbose_json
 ```
 
-From 0.1.1, a request without `max_tokens` gets 32,768, enough for an hour
-at the measured rate below; 0.1.0 gets Gufo's 256, so set it yourself there.
+The same provider serves `stream=true`, the realtime transcription session
+(`/v1/realtime?intent=transcription`) and the command line:
+
+```sh
+gufo transcribe --model vibevoice-asr clip.wav                      # up to about a minute
+gufo transcribe --model vibevoice-asr --context 73728 recording.wav # up to an hour
+```
+
+`gufo transcribe` reads WAV files of at most 256 MiB. The server also takes
+FLAC, MP3, Ogg, WebM and M4A. Its default request limit is 128 MiB, which an
+hour of 16 kHz mono WAV fits; raise `--max-request-bytes` for larger files.
+
 The prompt and the output budget must fit in `--context` together:
 
 - the prompt is 7.5 tokens per second of audio, plus about 60, plus your
   `prompt` text;
 - the measured meetings produced 6.7 to 8.7 output tokens per second of
-  audio.
+  audio;
+- a request that names no budget (`max_tokens`, or `--max-tokens` on the
+  command line) gets half of `--context`, at most 32,768 tokens.
 
-At context 73728, an hour of audio leaves about 46,600 output tokens.
-`verbose_json` carries `segments`, each with `start`, `end`, `text` and, when
-the model gave one, `speaker` (and, from 0.1.1's Gufo, an `id`), plus
-`raw_model_text`.
+At context 73728 that default is 32,768, enough for an hour at the measured
+rate. `gufo transcribe` has a default `--context` of 1024, which gives 512
+tokens and room for about a minute. A request that does not fit fails with a
+message that names the three numbers.
+
+`verbose_json` carries `segments`, each with `id`, `start`, `end`, `text` and,
+when the model gave one, `speaker`, plus `raw_model_text`. If the output
+budget ends first, the response has `incomplete: true`, the text of the
+utterances that were finished, and no segments; `raw_model_text` keeps
+everything the model wrote.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -137,32 +152,31 @@ the model gave one, `speaker` (and, from 0.1.1's Gufo, an `id`), plus
 - **English-centric.** Every measurement here is of English meetings. A
   `language` field is passed to the model as a text hint; other languages
   are untested here.
-- **Duration and tokens.** At most 3,600 s of audio and 65,536 output tokens
-  per request. The prompt plus `max_tokens` must also fit in `--context`. A
-  longer recording is rejected, not split.
+- **Duration and tokens.** At most 3,600 s of audio and, over HTTP, 65,536
+  output tokens per request. The prompt plus the output budget must also fit
+  in `--context`. A longer recording is rejected, not split.
 - **AMD HIP only.** There is no CPU or Vulkan path. The AOTriton images are
   built for gfx115x, and the measurements in `docs/QUALITY.md` are all on
   gfx1151 (Strix Halo).
-- **Segments without a speaker.** The model can emit a segment with no
-  speaker label, typically `[Unintelligible Speech]`. Gufo passes it through
-  without `speaker`, and clients must handle that. Two of the three
-  production fixtures had one such segment each.
+- **Segments without a speaker.** The model gives no speaker for events such
+  as `[Human Sounds]` or `[Music]`, and sometimes none for
+  `[Unintelligible Speech]`: one such segment in each of two of the three
+  fixtures. The provider invents none, so those segments have no `speaker`,
+  and clients must handle that.
 - **No word timestamps.** Times are per utterance, so tcpWER cannot be scored.
 - **Accuracy is measured on two meetings.** See `docs/QUALITY.md`.
-- **Not yet re-run on a GPU.** This repository's build has not run on a GPU.
-  The measurements were made with the same provider code in its previous,
-  combined module. Re-qualifying is a pending release step.
 
 ## Quality
 
-On the production check (`docs/QUALITY.md`):
+0.1.2, served by the pinned Gufo on a Strix Halo GPU (`docs/QUALITY.md`):
 
 - **AMI ES2004a whole:** 28.61% DER without a collar, 18.30% with ±250 ms,
   and 20.58% cpWER.
 - **Held-out IS1009a:** 31.40% / 21.24% DER and 25.59% cpWER.
 
-With the draft, the production results equal the earlier draft-free
-qualification field for field. Every number traces to `docs/artifacts/`.
+The responses equal those recorded with this provider's earlier builds, with
+and without the draft, field for field. Every number traces to
+`docs/artifacts/`.
 
 ## Tests
 
@@ -176,6 +190,12 @@ qualification field for field. Every number traces to `docs/artifacts/`.
 
 The first three run in Gufo's `check-pr`. `vibevoice_dflash_runtime_test` and
 `vibevoice_component_trace` are GPU diagnostics run by hand with model files.
+
+## Maintenance
+
+Maintained by [@mecattaf](https://github.com/mecattaf); please report problems
+as issues in this repository. The releases and the Gufo revision each was built
+with are listed in `docs/RELEASING.md`.
 
 ## Licence
 

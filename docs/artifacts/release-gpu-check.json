@@ -1,0 +1,654 @@
+{
+  "schema": "vibevoice_asr.release-gpu-check.v1",
+  "description": "GPU qualification of this repository's build: the installed module served by the pinned Gufo on a private loopback port with the production configuration, three AMI fixtures with the post-call client's request, the same recording without max_tokens, request-shape checks on 30 s and 75 s clips, gufo transcribe, and the DFlash2 parity check.",
+  "date": "2026-12-16",
+  "extension": {
+    "version": "0.1.2",
+    "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
+    "commit": "21c61bddc3877acc1c252750765b151b72642674",
+    "digest": "sha256:afff9943d0787574c66002d452c2b303512af9ba625a3d3bd7ffd456c3b949fa",
+    "module_sha256": "e92f37aa7b945b5ccef67ab87b7728b886cdad1d5a57e4e0abce1dcb1c9e5e9f",
+    "note": "The release commit adds only documentation and this file: src/, tests/, extension.json, extension.cmake and the flake are the same. The parity tools and attention test were built from the same source before it was committed."
+  },
+  "gufo": {
+    "source": "https://github.com/gufo-org/gufo",
+    "commit": "e7b6c36e4227e13cd8a37883b9be7eee1d4d118e",
+    "branch": "main",
+    "extension_api": "0.3.110"
+  },
+  "machine": {
+    "gpu": "AMD Radeon 8060S Graphics (gfx1151, Strix Halo)",
+    "kernel": "7.4.0-rc6",
+    "rocm": "10.1 (the pinned Gufo's nixpkgs)",
+    "aotriton": "0.14.50 (this flake's .#aotriton)"
+  },
+  "server_argv": [
+    "gufo",
+    "serve",
+    "--host",
+    "127.0.0.1",
+    "--max-request-bytes",
+    "536870912",
+    "--port",
+    "18931",
+    "asr",
+    "--model",
+    "<models>/vibevoice-asr-hf-reference",
+    "--served-model-name",
+    "vibevoice-asr",
+    "--context",
+    "73728",
+    "--vibevoice-noise-mode",
+    "mean",
+    "--vibevoice-noise-seed",
+    "0",
+    "--vibevoice-attention-mode",
+    "aotriton",
+    "--vibevoice-draft",
+    "<models>/vibevoice-asr-dflash2-bf16-reference/model.safetensors"
+  ],
+  "gates": {
+    "der_points": 0.2,
+    "cpwer_points": 0.5,
+    "text": "GPU execution verified for the encoder and the decoder without CPU fallback, a complete result, DER within 0.2 points and cpWER within 0.5 points of the recorded baseline"
+  },
+  "runs": {
+    "overlap": {
+      "fixture_id": "ami-es2004a-overlap",
+      "audio_seconds": 300.0,
+      "audio_sha256": "f4e64336510ce0076a8e313527d48737d0e952d3a262589823bac14c7acb922f",
+      "max_tokens": 3856,
+      "http_status": 200,
+      "http_seconds": 86.08101481897756,
+      "generated_tokens": 2596,
+      "incomplete": false,
+      "alignment_status": "complete",
+      "response_sha256": "1e2fc19aa66af8a045d2feb0dca40e6849366a83bf67ad2ccd20f29228fc4fc3",
+      "raw_model_text_sha256": "4d5ccbdcdf571e9d2f1a6dbe0d9404ae6205ef2c2b4e40bc8d365cea67439d39",
+      "segments": 72,
+      "speakers_labelled_by_model": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "segments_without_speaker": {
+        "by_text": {
+          "[Human Sounds]": 10,
+          "[Music]": 2
+        },
+        "unintelligible_speech": []
+      },
+      "inference_provenance": {
+        "source": "vibevoice-asr:native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+        "audio_encoder": {
+          "backend": "hip",
+          "device_type": "gpu",
+          "device_name": "AMD Radeon 8060S Graphics",
+          "execution_verified": true,
+          "cpu_fallback": false
+        },
+        "text_decoder": {
+          "backend": "hip",
+          "device_type": "gpu",
+          "device_name": "AMD Radeon 8060S Graphics",
+          "execution_verified": true,
+          "cpu_fallback": false
+        }
+      },
+      "score": {
+        "der": [
+          0.37894023274206423,
+          0.2943152874871302
+        ],
+        "collars_seconds": [
+          0.0,
+          0.25
+        ],
+        "jer": [
+          0.35215128963100617,
+          0.27767926981750785
+        ],
+        "cpwer": 0.20704225352112676,
+        "cpwer_errors": 147,
+        "cpwer_reference_words": 710,
+        "tcpwer": null,
+        "tcpwer_unscored_reason": "no native or forced-aligned word timestamps",
+        "hypothesis_streams": 4,
+        "hypothesis_streams_note": "the scorer puts speech without a speaker label in a stream of its own",
+        "reference_speakers": 4,
+        "receipts": {
+          "hypothesis_sha256": "ba3a4febef984a76909eda52a2b599d659c34dcf4ba982702e658238f616bbaa",
+          "reference_sha256": "1bbe0c122bdbb6848dfe585e62d4abce2e1b0c4cf23dac348bb9123506d249ec",
+          "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+        },
+        "metric_versions": {
+          "meeteval": "0.4.3",
+          "numpy": "2.5.5",
+          "pyannote.core": "6.1.0",
+          "pyannote.metrics": "4.3.0",
+          "scipy": "1.18.1"
+        }
+      },
+      "baseline": {
+        "source": "production-check.json",
+        "der": [
+          0.37894023274206423,
+          0.2943152874871302
+        ],
+        "cpwer": 0.20704225352112676,
+        "generated_tokens": 2596,
+        "http_seconds": 96.58307169703767
+      },
+      "compare_with_baseline": {
+        "verdict": "OUTPUT_IDENTICAL_PROVENANCE_DIFFERS",
+        "output_equal": true,
+        "score_equal": true,
+        "differing_fields": [
+          "gpu_provenance"
+        ],
+        "segment_ids_equal_index": true
+      },
+      "delta_from_baseline": {
+        "der": [
+          0.0,
+          0.0
+        ],
+        "cpwer": 0.0
+      },
+      "gates_met": {
+        "gpu_execution": true,
+        "complete": true,
+        "der": true,
+        "cpwer": true
+      }
+    },
+    "whole": {
+      "fixture_id": "ami-es2004a-whole",
+      "audio_seconds": 1049.3546875,
+      "audio_sha256": "3e2560b19bee6952c7c7ce041b0f1ea8a7ea9468044c4eea79d2a2c67e24ab0f",
+      "max_tokens": 12849,
+      "http_status": 200,
+      "http_seconds": 445.6067826189683,
+      "generated_tokens": 7425,
+      "incomplete": false,
+      "alignment_status": "complete",
+      "response_sha256": "52b160717447e6072a45ab2a832cd498cbd8384b63b19b6f1b14e52bc2966bdd",
+      "raw_model_text_sha256": "de4f25759e1ef8b4993df2551d84af48e9da820fa173ebbee4572a640b3abbcc",
+      "segments": 177,
+      "speakers_labelled_by_model": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "segments_without_speaker": {
+        "by_text": {
+          "[Environmental Sounds]": 3,
+          "[Music]": 6,
+          "[Human Sounds]": 16,
+          "[Unintelligible Speech]": 1
+        },
+        "unintelligible_speech": [
+          {
+            "start": 477.79,
+            "end": 480.41,
+            "text": "[Unintelligible Speech]"
+          }
+        ]
+      },
+      "inference_provenance": {
+        "source": "vibevoice-asr:native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+        "audio_encoder": {
+          "backend": "hip",
+          "device_type": "gpu",
+          "device_name": "AMD Radeon 8060S Graphics",
+          "execution_verified": true,
+          "cpu_fallback": false
+        },
+        "text_decoder": {
+          "backend": "hip",
+          "device_type": "gpu",
+          "device_name": "AMD Radeon 8060S Graphics",
+          "execution_verified": true,
+          "cpu_fallback": false
+        }
+      },
+      "score": {
+        "der": [
+          0.28607474307743913,
+          0.18298378834448156
+        ],
+        "collars_seconds": [
+          0.0,
+          0.25
+        ],
+        "jer": [
+          0.3046386415255524,
+          0.20309328071543933
+        ],
+        "cpwer": 0.20580474934036938,
+        "cpwer_errors": 546,
+        "cpwer_reference_words": 2653,
+        "tcpwer": null,
+        "tcpwer_unscored_reason": "no native or forced-aligned word timestamps",
+        "hypothesis_streams": 5,
+        "hypothesis_streams_note": "the scorer puts speech without a speaker label in a stream of its own",
+        "reference_speakers": 4,
+        "receipts": {
+          "hypothesis_sha256": "933e3f7ee2d7a302efeb5d7643fc4c2d331d338122bcd3576c4b9c8888b730ea",
+          "reference_sha256": "bbf6fba564a298197c82bbed34cbe874617289ff5c772eb03df809c5f76a094d",
+          "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+        },
+        "metric_versions": {
+          "meeteval": "0.4.3",
+          "numpy": "2.5.5",
+          "pyannote.core": "6.1.0",
+          "pyannote.metrics": "4.3.0",
+          "scipy": "1.18.1"
+        }
+      },
+      "baseline": {
+        "source": "production-check.json",
+        "der": [
+          0.28607474307743913,
+          0.18298378834448156
+        ],
+        "cpwer": 0.20580474934036938,
+        "generated_tokens": 7425,
+        "http_seconds": 444.4519192879088
+      },
+      "compare_with_baseline": {
+        "verdict": "OUTPUT_IDENTICAL_PROVENANCE_DIFFERS",
+        "output_equal": true,
+        "score_equal": true,
+        "differing_fields": [
+          "gpu_provenance"
+        ],
+        "segment_ids_equal_index": true
+      },
+      "delta_from_baseline": {
+        "der": [
+          0.0,
+          0.0
+        ],
+        "cpwer": 0.0
+      },
+      "gates_met": {
+        "gpu_execution": true,
+        "complete": true,
+        "der": true,
+        "cpwer": true
+      }
+    },
+    "heldout": {
+      "fixture_id": "ami-is1009a-heldout",
+      "audio_seconds": 600.0,
+      "audio_sha256": "60f57701505cc0866785fa49393e22ff267e10c31ae348ab9ffba614e21b236b",
+      "max_tokens": 7456,
+      "http_status": 200,
+      "http_seconds": 180.2304929170059,
+      "generated_tokens": 4049,
+      "incomplete": false,
+      "alignment_status": "complete",
+      "response_sha256": "91239dc048e1b83d778b813353be4ca56b1f8a7ee12a652b3de21ec235fdc0aa",
+      "raw_model_text_sha256": "33a926992ba54f0ad96d834af978fcc2aec9117b6bdddcb95a44b44b161519f3",
+      "segments": 100,
+      "speakers_labelled_by_model": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "segments_without_speaker": {
+        "by_text": {
+          "[Environmental Sounds]": 3,
+          "[Human Sounds]": 8,
+          "[Unintelligible Speech]": 1
+        },
+        "unintelligible_speech": [
+          {
+            "start": 238.4,
+            "end": 242.96,
+            "text": "[Unintelligible Speech]"
+          }
+        ]
+      },
+      "inference_provenance": {
+        "source": "vibevoice-asr:native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+        "audio_encoder": {
+          "backend": "hip",
+          "device_type": "gpu",
+          "device_name": "AMD Radeon 8060S Graphics",
+          "execution_verified": true,
+          "cpu_fallback": false
+        },
+        "text_decoder": {
+          "backend": "hip",
+          "device_type": "gpu",
+          "device_name": "AMD Radeon 8060S Graphics",
+          "execution_verified": true,
+          "cpu_fallback": false
+        }
+      },
+      "score": {
+        "der": [
+          0.31399090663732465,
+          0.21241848437148675
+        ],
+        "collars_seconds": [
+          0.0,
+          0.25
+        ],
+        "jer": [
+          0.38027072392953853,
+          0.26110600914332294
+        ],
+        "cpwer": 0.2559347181008902,
+        "cpwer_errors": 345,
+        "cpwer_reference_words": 1348,
+        "tcpwer": null,
+        "tcpwer_unscored_reason": "no native or forced-aligned word timestamps",
+        "hypothesis_streams": 5,
+        "hypothesis_streams_note": "the scorer puts speech without a speaker label in a stream of its own",
+        "reference_speakers": 4,
+        "receipts": {
+          "hypothesis_sha256": "9a84b29e62b0d40836a81932003959de3f90dbdc9834b165363c920d90132329",
+          "reference_sha256": "bed713c3afc343d5200f629b8ef9e7fd18961ab06c1dd0dc54269023ec1ffcef",
+          "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+        },
+        "metric_versions": {
+          "meeteval": "0.4.3",
+          "numpy": "2.5.5",
+          "pyannote.core": "6.1.0",
+          "pyannote.metrics": "4.3.0",
+          "scipy": "1.18.1"
+        }
+      },
+      "baseline": {
+        "source": "production-check.json",
+        "der": [
+          0.31399090663732465,
+          0.21241848437148675
+        ],
+        "cpwer": 0.2559347181008902,
+        "generated_tokens": 4049,
+        "http_seconds": 177.86245714104734
+      },
+      "compare_with_baseline": {
+        "verdict": "OUTPUT_IDENTICAL_PROVENANCE_DIFFERS",
+        "output_equal": true,
+        "score_equal": true,
+        "differing_fields": [
+          "gpu_provenance"
+        ],
+        "segment_ids_equal_index": true
+      },
+      "delta_from_baseline": {
+        "der": [
+          0.0,
+          0.0
+        ],
+        "cpwer": 0.0
+      },
+      "gates_met": {
+        "gpu_execution": true,
+        "complete": true,
+        "der": true,
+        "cpwer": true
+      }
+    }
+  },
+  "whole_without_max_tokens": {
+    "fixture_id": "ami-es2004a-whole",
+    "audio_seconds": 1049.3546875,
+    "audio_sha256": "3e2560b19bee6952c7c7ce041b0f1ea8a7ea9468044c4eea79d2a2c67e24ab0f",
+    "max_tokens": null,
+    "http_status": 200,
+    "http_seconds": 453.4433724460541,
+    "generated_tokens": 7425,
+    "incomplete": false,
+    "alignment_status": "complete",
+    "response_sha256": "52b160717447e6072a45ab2a832cd498cbd8384b63b19b6f1b14e52bc2966bdd",
+    "raw_model_text_sha256": "de4f25759e1ef8b4993df2551d84af48e9da820fa173ebbee4572a640b3abbcc",
+    "segments": 177,
+    "speakers_labelled_by_model": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "segments_without_speaker": {
+      "by_text": {
+        "[Environmental Sounds]": 3,
+        "[Music]": 6,
+        "[Human Sounds]": 16,
+        "[Unintelligible Speech]": 1
+      },
+      "unintelligible_speech": [
+        {
+          "start": 477.79,
+          "end": 480.41,
+          "text": "[Unintelligible Speech]"
+        }
+      ]
+    },
+    "inference_provenance": {
+      "source": "vibevoice-asr:native-hip:bf16-causal-gqa-v1:mean:attention=aotriton:draft=dflash2-bf16-v1:verify=canonical-m1",
+      "audio_encoder": {
+        "backend": "hip",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics",
+        "execution_verified": true,
+        "cpu_fallback": false
+      },
+      "text_decoder": {
+        "backend": "hip",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics",
+        "execution_verified": true,
+        "cpu_fallback": false
+      }
+    },
+    "score": {
+      "der": [
+        0.28607474307743913,
+        0.18298378834448156
+      ],
+      "collars_seconds": [
+        0.0,
+        0.25
+      ],
+      "jer": [
+        0.3046386415255524,
+        0.20309328071543933
+      ],
+      "cpwer": 0.20580474934036938,
+      "cpwer_errors": 546,
+      "cpwer_reference_words": 2653,
+      "tcpwer": null,
+      "tcpwer_unscored_reason": "no native or forced-aligned word timestamps",
+      "hypothesis_streams": 5,
+      "hypothesis_streams_note": "the scorer puts speech without a speaker label in a stream of its own",
+      "reference_speakers": 4,
+      "receipts": {
+        "hypothesis_sha256": "bdcc2640db3750ff48a85f6611df59d0258ab73d3a64d2cbcf6b1073f7d0be37",
+        "reference_sha256": "bbf6fba564a298197c82bbed34cbe874617289ff5c772eb03df809c5f76a094d",
+        "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+      },
+      "metric_versions": {
+        "meeteval": "0.4.3",
+        "numpy": "2.5.5",
+        "pyannote.core": "6.1.0",
+        "pyannote.metrics": "4.3.0",
+        "scipy": "1.18.1"
+      }
+    },
+    "baseline": {
+      "source": "production-check.json",
+      "der": [
+        0.28607474307743913,
+        0.18298378834448156
+      ],
+      "cpwer": 0.20580474934036938,
+      "generated_tokens": 7425,
+      "http_seconds": 444.4519192879088
+    },
+    "compare_with_baseline": {
+      "verdict": "OUTPUT_IDENTICAL_PROVENANCE_DIFFERS",
+      "output_equal": true,
+      "score_equal": true,
+      "differing_fields": [
+        "gpu_provenance"
+      ],
+      "segment_ids_equal_index": true
+    },
+    "delta_from_baseline": {
+      "der": [
+        0.0,
+        0.0
+      ],
+      "cpwer": 0.0
+    },
+    "gates_met": {
+      "gpu_execution": true,
+      "complete": true,
+      "der": true,
+      "cpwer": true
+    }
+  },
+  "stream_without_max_tokens": {
+    "status_200": true,
+    "one_done_last": true,
+    "no_error_event": true,
+    "deltas": 72,
+    "deltas_join_to_done_text": true,
+    "done_differs_from_buffered": [],
+    "done_keys": [
+      "alignment_status",
+      "duration",
+      "generated_tokens",
+      "inference_provenance",
+      "raw_model_text",
+      "segment_timestamp_source",
+      "segments",
+      "text",
+      "type"
+    ],
+    "backend": "vibevoice-native-hip",
+    "seconds": 97.76511508598924
+  },
+  "requests": {
+    "verbose_json without max_tokens is complete": true,
+    "segment ids are positions": true,
+    "backend header": true,
+    "GPU execution verified, no CPU fallback": true,
+    "raw_model_text reported": true,
+    "json": true,
+    "text": true,
+    "stream ends with the typed done event": true,
+    "cut by max_tokens is flagged incomplete and keeps the text": true,
+    "cut stream ends with done, not error": true,
+    "max_tokens above the maximum": true,
+    "undecodable audio": true,
+    "two concurrent requests give the same result": true,
+    "recovers after a cancelled request": true,
+    "clip30-48k-stereo.wav": true,
+    "realtime committed buffer": true
+  },
+  "received_audio": {
+    "method": "a diagnostic build of the same source that logs each request's audio; never released",
+    "requests": 12,
+    "all": "WAV, float32, mono, 24000 Hz; pcm16k empty",
+    "covers": "HTTP uploads of 16 kHz mono and 48 kHz stereo WAV, buffered and streamed, and one committed realtime buffer"
+  },
+  "transcribe": {
+    "default_context_30s": {
+      "prompt_tokens": 296,
+      "audio_tokens": 225,
+      "generated_tokens": 166,
+      "sample_rate": 24000,
+      "audio_samples": 720000,
+      "alignment_status": "complete",
+      "options": "--format json --language en; with no options at all the clip also completes",
+      "complete": true
+    },
+    "with_draft_equals_plain": true,
+    "stereo_48k_30s": {
+      "prompt_tokens": 296,
+      "audio_tokens": 225,
+      "generated_tokens": 255,
+      "sample_rate": 24000,
+      "audio_samples": 720000,
+      "alignment_status": "complete"
+    },
+    "context_2048_75s": {
+      "prompt_tokens": 623,
+      "audio_tokens": 563,
+      "generated_tokens": 610,
+      "sample_rate": 24000,
+      "audio_samples": 1800000,
+      "alignment_status": "complete"
+    },
+    "default_context_75s_error": "Error transcribing audio: VibeVoice prompt of 623 tokens plus output budget of 512 exceeds --context 1024"
+  },
+  "dflash_parity": {
+    "inputs_sha256": {
+      "input.f32": "1c05ab279fc24bcc707909e081f80e5bc0aad7b5dbbfd921aa2416a76b1bc9ed",
+      "overlap300.prompt.u32": "8183fa7585602d18cf5f14f07a6efff8bb061d849ec829ebfb5d7077fa2bea26",
+      "vibevoice_component_trace": "7b173288ace9a8303c7ab645c34295324a9b56af51aed352b50e1822192a0d3b",
+      "model.safetensors": "68e8e7471c01ffae182a4578bb7f6abc246ae9293cc3b9d9b74c2cf368f9fbd9"
+    },
+    "plain": {
+      "draft_enabled": false,
+      "noise_mode": "mean",
+      "attention_mode": "aotriton",
+      "context": 73728,
+      "draft_cycles": 0,
+      "accepted_draft_tokens": 0,
+      "plain_steps": 0,
+      "generated_tokens": 2596,
+      "draft_load_seconds": 0,
+      "decode_seconds": 194.211168651
+    },
+    "draft": {
+      "draft_enabled": true,
+      "noise_mode": "mean",
+      "attention_mode": "aotriton",
+      "context": 73728,
+      "draft_cycles": 445,
+      "accepted_draft_tokens": 2150,
+      "plain_steps": 0,
+      "generated_tokens": 2596,
+      "draft_load_seconds": 0.316006265,
+      "decode_seconds": 77.775680419
+    },
+    "plain_ids_sha256": "b467390f77859abc9022b9ae07bd670e19bfc2dd7e163ffb172d2ca07f74c707",
+    "draft_ids_sha256": "b467390f77859abc9022b9ae07bd670e19bfc2dd7e163ffb172d2ca07f74c707",
+    "exact_ids_equal": true,
+    "target_row_parity": [
+      {
+        "rows": 1,
+        "bitwise_equal": true
+      },
+      {
+        "rows": 2,
+        "bitwise_equal": true
+      },
+      {
+        "rows": 4,
+        "bitwise_equal": true
+      },
+      {
+        "rows": 8,
+        "bitwise_equal": true
+      }
+    ],
+    "ids_equal_to_before_0_1_0": true,
+    "http_raw_text_equals_before_0_1_0": true
+  },
+  "gpu_tests": {
+    "vibevoice_asr.attention_modes": "Eager/math analytical scores/probabilities, causal GQA and decode parity PASS",
+    "vibevoice_asr.tokenizer": "pass"
+  }
+}
