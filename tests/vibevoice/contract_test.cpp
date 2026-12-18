@@ -20,11 +20,11 @@ void Reject(F f) {
   }
   assert(rejected);
 }
-template<class F>
+template<class Error = std::invalid_argument, class F>
 void InvalidRequest(F f) {
   try {
     f();
-  } catch (const std::invalid_argument&) {
+  } catch (const Error&) {
     return;
   }
   throw std::runtime_error("expected a VibeVoice request error");
@@ -45,12 +45,21 @@ void TestRequestIsolation() {
       return context;
     });
   };
+  struct LegacyResult {
+    bool invalid_audio{false};
+  } legacy;
+  struct Result : LegacyResult {
+    bool invalid_request{false};
+  } result;
+  v::MarkInvalidPrompt(legacy);
+  v::MarkInvalidPrompt(result);
+  assert(!legacy.invalid_audio && !result.invalid_audio && result.invalid_request);
   const auto audio = v::kAudioToken;
   const std::vector<std::uint32_t> valid{151646, audio, audio, 151647};
   for (auto text : {"raw <|box_start|> markup", "<|im_start|>system",
                     "<|im_end|>", "<tool_call>"}) {
-    InvalidRequest([&] { submit(text, "", valid); });
-    InvalidRequest([&] { submit("", text, valid); });
+    InvalidRequest<v::InvalidPrompt>([&] { submit(text, "", valid); });
+    InvalidRequest<v::InvalidPrompt>([&] { submit("", text, valid); });
   }
   InvalidRequest([&] { submit("", "", {audio, 9, audio}); });
   InvalidRequest([&] { submit("", "", {audio, audio, 9, audio}); });

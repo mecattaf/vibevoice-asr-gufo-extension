@@ -17,7 +17,7 @@ model.
 
 ## Gufo compatibility
 
-Version 0.1.3 accepts extension API `>= 0.3.110, < 0.3.115`.
+This 0.1.4 candidate accepts extension API `>= 0.3.110, < 0.3.116`.
 The flake pins Gufo `c543aa5245a3a2a04f725e34dc98f5685c793cc0`
 (API 0.3.114). The upper bound protects the experimental tokenizer
 dependency. Use a Gufo build in this range with HIP enabled.
@@ -67,7 +67,7 @@ loads and the provider is available.
 The provider builds only into a Gufo built with HIP, on Linux. Against a Gufo
 without HIP, its target is skipped and the provider is not available.
 
-- **Gufo SDK** with extension API 0.3.110 through 0.3.114.
+- **Gufo SDK** with extension API 0.3.110 through 0.3.115.
   Configure stops with a message naming the missing target unless the SDK
   exports `hip::host`, `roc::hipblas`, `roc::hipblaslt` and
   `gufo::qwen_family`.
@@ -125,6 +125,11 @@ The prompt and language hint are plain text. The runner rejects tokenizer
 control strings in either field and checks that the prompt has one contiguous
 run of audio slots of exactly the expected length before GPU encoding.
 A rejected request leaves the loaded runner available for the next recording.
+
+On hosts with `TranscriptionResult::invalid_request`, a rejected prompt,
+language hint or combined prompt and output budget returns HTTP 400 with
+code `invalid_transcription_request`. Streaming clients receive that code
+in an error event. Older hosts retain their original status mapping.
 
 The [0.1.3 recovery test](docs/artifacts/review-0.1.3.json) covers both
 plain and drafted inference. Gufo API 0.3.114 reports these provider

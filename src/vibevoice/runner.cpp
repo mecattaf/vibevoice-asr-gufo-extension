@@ -9,6 +9,7 @@
 #include "hip/dflash.hpp"
 #include "hip/text_decoder.hpp"
 #include "model_files.hpp"
+#include "request.hpp"
 #include "runner.hpp"
 #include "tokenizer.hpp"
 #include "transcript.hpp"
@@ -129,7 +130,7 @@ public:
       result->prompt_tokens = prompt.size();
       if (prompt.size() > context_capacity_ ||
           request.max_new_tokens > context_capacity_ - prompt.size())
-        throw std::invalid_argument(
+        throw InvalidPrompt(
             "VibeVoice prompt of " + std::to_string(prompt.size()) +
             " tokens plus output budget of " +
             std::to_string(request.max_new_tokens) + " exceeds --context " +
@@ -215,7 +216,8 @@ public:
       result->invalid_audio = true;
       if (error)
         *error = e.what();
-    } catch (const std::invalid_argument& e) {
+    } catch (const InvalidPrompt& e) {
+      MarkInvalidPrompt(*result);
       if (error)
         *error = e.what();
     } catch (const std::exception& e) {
