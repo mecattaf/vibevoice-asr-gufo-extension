@@ -20,8 +20,8 @@ another account is not a fallback.
      receipts and SHA-256 values.
 2. **Source checks.**
    - Run Gufo's `tools/models/lock.py --check` on the repository.
-   - `extension.json` must be valid JSON, with `api_version` equal to the
-     floor in the README's "Gufo compatibility".
+   - `extension.json` must be valid JSON, with `api_version` matching the
+     range in the README's "Gufo compatibility".
    - Every included Gufo header must be public, or listed there.
      `gufo/ext/families/qwen/text/tokenizer.hpp` is the one experimental
      header.
@@ -110,14 +110,22 @@ source change; local untracked files alter the tree digest too.
 
 | Release | Gufo it was built with | Extension API | GPU run of this repository's build |
 |---|---|---|---|
+| 0.1.3 | gufo-org/gufo main at `c543aa52` | 0.3.114 | See the request recovery checks in the 0.1.3 release notes |
 | 0.1.2 | gufo-org/gufo main at `e7b6c36e` | 0.3.110 | yes, `artifacts/release-gpu-check.json` |
 | 0.1.1 | `mecattaf/gufo` at `9c870733`, before #1869 and #1870 merged | 0.3.97 | none |
 | 0.1.0 | `mecattaf/gufo` at `0bbffa48`, before #1869 and #1870 merged | 0.3.84 | none |
 
 0.1.0 and 0.1.1 were never listed in the registry and are not supported.
 
-Each release targets the current Gufo `main`, or the newest Gufo release once
-one carries the API it needs. To move to a newer Gufo, set `api_version` in
-`extension.json` to its extension API, re-pin `flake.nix` and `flake.lock`,
-update the README's "Gufo compatibility", and go through the checklist from
-step 2 as a new version.
+Keep the minimum tested API and set the exclusive upper bound at the
+first untested revision because the Qwen tokenizer header is experimental.
+Before widening the range, install and test against the newly covered
+SDKs. Updating the default flake pin does not require raising the minimum.
+
+For request-handling changes, run the contract and tokenizer tests with
+the real model files. On one server, send `raw <|box_start|> markup` in
+the prompt and then a valid recording. Repeat with `<|im_end|>` in the
+language hint. Verify that each malformed request fails and that each
+following transcription succeeds without a reload. Repeat with DFlash2.
+Record the host version, response codes and output comparison. Keep the
+recording and transcript private.

@@ -3,6 +3,8 @@
 #include <array>
 
 #include "../dflash_model.hpp"
+#include "../device_failure.hpp"
+#include "../request.hpp"
 #include "aot_attention.hpp"
 #include "audio_ops.hpp"
 #include "blas.hpp"
@@ -17,7 +19,7 @@ std::size_t CheckedContext(std::size_t n) {
     throw std::invalid_argument("VibeVoice context must be2..131072");
   return n;
 }
-constexpr std::size_t kVocab = 152064, kLayers = 28, kIntermediate = 18944,
+constexpr std::size_t kVocab = kVocabularySize, kLayers = 28, kIntermediate = 18944,
                       kBatch = 512;
 struct Layer {
   const void *q, *k, *v, *o, *gate, *up, *down;
@@ -105,12 +107,12 @@ struct TextDecoder::Impl {
     if (verifying_block) {
       std::array<TextDecodeGemvTensor, kTextDecodeGemvMaxTensors> t{};
       if (p.size() > t.size())
-        throw std::logic_error("too many target verification projections");
+        throw DeviceFailure("too many target verification projections");
       for (std::size_t i = 0; i < p.size(); ++i)
         t[i] = {p[i].weight, p[i].out, p[i].rows};
       if (!LaunchTextBlockGemv(t.data(), p.size(), scratch.get(), rows, columns,
                                stream))
-        throw std::runtime_error(
+        throw DeviceFailure(
             "target verification projection is unsupported");
       return;
     }
@@ -215,7 +217,7 @@ struct TextDecoder::Impl {
                                           kVocab};
         if (!LaunchTextBlockGemv(&output, 1, scratch.get(), rows, kHidden,
                                  stream))
-          throw std::runtime_error("target verification head is unsupported");
+          throw DeviceFailure("target verification head is unsupported");
         LaunchTextRoundBfloat16(verification_logits.get(), rows * kVocab,
                                 stream);
         return;
@@ -237,7 +239,7 @@ struct TextDecoder::Impl {
           "read token");
     Fence();
     if (result >= kVocab)
-      throw std::runtime_error("VibeVoice decoder has non-finite logits");
+      throw DeviceFailure("VibeVoice decoder has non-finite logits");
     return result;
   }
 
@@ -261,20 +263,7 @@ struct TextDecoder::Impl {
         if (id >= kVocab)
           throw std::invalid_argument("teacher ID out of vocabulary");
     }
-    std::size_t audio_start = prompt.size(), count = 0;
-    for (std::size_t i = 0; i < prompt.size(); ++i) {
-      if (prompt[i] >= kVocab)
-        throw std::invalid_argument("prompt ID out of vocabulary");
-      if (prompt[i] == kAudioToken) {
-        if (!count)
-          audio_start = i;
-        else if (i != audio_start + count)
-          throw std::invalid_argument("non-contiguous audio placeholders");
-        ++count;
-      }
-    }
-    if (count != audio_tokens)
-      throw std::invalid_argument("audio placeholder count mismatch");
+    const auto audio_start = ValidatePrompt(prompt, audio_tokens);
     cancelled = stop;
     active_draft = draft;
     verifying_block = false;
@@ -333,7 +322,7 @@ struct TextDecoder::Impl {
         const auto remaining = maximum - out.size();
         if (draft && remaining >= 2 && capacity - position >= dflash::kBlock) {
           if (draft->ContextTokens() != position)
-            throw std::logic_error("target/draft context frontiers diverged");
+            throw DeviceFailure("target/draft context frontiers diverged");
           const auto proposals = draft->Propose(token, cancelled);
           const auto rows = std::min<std::size_t>(dflash::kBlock, remaining);
           std::vector<std::uint32_t> inputs;
@@ -356,7 +345,7 @@ struct TextDecoder::Impl {
           Fence();
           for (auto id : target)
             if (id >= kVocab)
-              throw std::runtime_error(
+              throw DeviceFailure(
                   "target verification has non-finite logits");
           const auto accepted = dflash::Accept(
               std::span(proposals).first(rows - 1), target, remaining);
@@ -391,10 +380,11 @@ struct TextDecoder::Impl {
       verifying_block = false;
       return out;
     } catch (...) {
-      (void)hipStreamSynchronize(stream);
+      const auto status = hipStreamSynchronize(stream);
       cancelled = {};
       active_draft = nullptr;
       verifying_block = false;
+      Check(status, "finish interrupted VibeVoice decoder");
       throw;
     }
   }

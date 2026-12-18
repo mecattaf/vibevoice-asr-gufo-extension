@@ -1,0 +1,101 @@
+{
+  "version": "0.1.3",
+  "date": "2026-12-18",
+  "gufo": "c543aa5245a3a2a04f725e34dc98f5685c793cc0",
+  "extension_api": "0.3.114",
+  "platform": "Linux x86_64 gfx1151",
+  "fixture_seconds": 30,
+  "endpoint": "POST /v1/audio/transcriptions",
+  "provider": "vibevoice-asr",
+  "backend": "HIP",
+  "attention": "aotriton",
+  "noise": "mean",
+  "cpu_tests_passed": 4,
+  "comparison": "Each group used one server process. After each rejected field, the valid fixture matched the previous verbose JSON text, segments and generated token count.",
+  "runs": [
+    {
+      "dflash2": false,
+      "context": 1024,
+      "events": [
+        {
+          "code": "transcription_failed",
+          "error_type": "invalid_request_error",
+          "expected_cause": true,
+          "field": "prompt",
+          "rejected": true,
+          "status": 500
+        },
+        {
+          "healthy": true,
+          "hip_verified": true,
+          "prior_exact": true,
+          "recovery_after": "prompt",
+          "repeat_exact": true,
+          "segments": 4,
+          "status": 200,
+          "tokens": 166
+        },
+        {
+          "code": "transcription_failed",
+          "error_type": "invalid_request_error",
+          "expected_cause": true,
+          "field": "language",
+          "rejected": true,
+          "status": 500
+        },
+        {
+          "healthy": true,
+          "hip_verified": true,
+          "prior_exact": true,
+          "recovery_after": "language",
+          "repeat_exact": true,
+          "segments": 4,
+          "status": 200,
+          "tokens": 166
+        }
+      ]
+    },
+    {
+      "dflash2": true,
+      "context": 1024,
+      "events": [
+        {
+          "code": "transcription_failed",
+          "error_type": "invalid_request_error",
+          "expected_cause": true,
+          "field": "prompt",
+          "rejected": true,
+          "status": 500
+        },
+        {
+          "healthy": true,
+          "hip_verified": true,
+          "prior_exact": true,
+          "recovery_after": "prompt",
+          "repeat_exact": true,
+          "segments": 4,
+          "status": 200,
+          "tokens": 166
+        },
+        {
+          "code": "transcription_failed",
+          "error_type": "invalid_request_error",
+          "expected_cause": true,
+          "field": "language",
+          "rejected": true,
+          "status": 500
+        },
+        {
+          "healthy": true,
+          "hip_verified": true,
+          "prior_exact": true,
+          "recovery_after": "language",
+          "repeat_exact": true,
+          "segments": 4,
+          "status": 200,
+          "tokens": 166
+        }
+      ]
+    }
+  ]
+}

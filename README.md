@@ -17,11 +17,10 @@ model.
 
 ## Gufo compatibility
 
-`api_version` is `>= 0.3.110`. **No tagged Gufo release carries that API yet**
-(v0.42.0 has 0.3.92), so build Gufo from `main`, at
-`e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` or later. This release was built
-and measured with exactly that revision, and `flake.nix` pins it. Older Gufo
-versions are not supported.
+Version 0.1.3 accepts extension API `>= 0.3.110, < 0.3.115`.
+The flake pins Gufo `c543aa5245a3a2a04f725e34dc98f5685c793cc0`
+(API 0.3.114). The upper bound protects the experimental tokenizer
+dependency. Use a Gufo build in this range with HIP enabled.
 
 The provider uses two changes that are merged in Gufo:
 
@@ -68,7 +67,7 @@ loads and the provider is available.
 The provider builds only into a Gufo built with HIP, on Linux. Against a Gufo
 without HIP, its target is skipped and the provider is not available.
 
-- **Gufo SDK** with extension API 0.3.110 or newer.
+- **Gufo SDK** with extension API 0.3.110 through 0.3.114.
   Configure stops with a message naming the missing target unless the SDK
   exports `hip::host`, `roc::hipblas`, `roc::hipblaslt` and
   `gufo::qwen_family`.
@@ -89,9 +88,11 @@ without HIP, its target is skipped and the provider is not available.
   `LICENSE.aotriton`.
 - **pkg-config**, CMake 3.27 or newer, and Ninja.
 
-No weights are fetched at build time. The draft weights are a community
-release, `Ar4ikov/VibeVoice-ASR-DFlash2-Drafter` at `795e2a5d`. Their model
-card declares MIT; see `THIRD_PARTY_NOTICES.md`.
+No weights are fetched at build time. The default model install includes
+a third-party community draft published by Ar4ikov, independent of Microsoft.
+The [pinned repository](https://huggingface.co/Ar4ikov/VibeVoice-ASR-DFlash2-Drafter/tree/795e2a5df698ecf54b99bd629aca50758d062be9)
+has no LICENSE file. Its model card declares MIT. The draft is used only
+when explicitly selected with `--vibevoice-draft`. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Run
 
@@ -119,6 +120,16 @@ gufo transcribe --model vibevoice-asr --context 73728 recording.wav # up to an h
 `gufo transcribe` reads WAV files of at most 256 MiB. The server also takes
 FLAC, MP3, Ogg, WebM and M4A. Its default request limit is 128 MiB, which an
 hour of 16 kHz mono WAV fits; raise `--max-request-bytes` for larger files.
+
+The prompt and language hint are plain text. The runner rejects tokenizer
+control strings in either field and checks that the prompt has one contiguous
+run of audio slots of exactly the expected length before GPU encoding.
+A rejected request leaves the loaded runner available for the next recording.
+
+The [0.1.3 recovery test](docs/artifacts/review-0.1.3.json) covers both
+plain and drafted inference. Gufo API 0.3.114 reports these provider
+rejections as `invalid_request_error` with HTTP 500 and code
+`transcription_failed`. Correct the submitted text before retrying.
 
 The prompt and the output budget must fit in `--context` together:
 
@@ -168,7 +179,7 @@ everything the model wrote.
 
 ## Quality
 
-0.1.2, served by the pinned Gufo on a Strix Halo GPU (`docs/QUALITY.md`):
+0.1.2, served by Gufo `e7b6c36e` on a Strix Halo GPU (`docs/QUALITY.md`):
 
 - **AMI ES2004a whole:** 28.61% DER without a collar, 18.30% with ±250 ms,
   and 20.58% cpWER.
@@ -182,7 +193,7 @@ and without the draft, field for field. Every number traces to
 
 | ctest | Needs | Checks |
 |---|---|---|
-| `vibevoice_asr.contract` | CPU | Config validation, option parsing, waveform normalization, and transcript parsing, including a segment without a speaker |
+| `vibevoice_asr.contract` | CPU | Config, options, normalization, prompt validation, quarantine behavior and transcript parsing |
 | `vibevoice_asr.model_files` | CPU | Config validation and the safetensors mapping on a synthetic file |
 | `vibevoice_asr.dflash` | CPU | Draft acceptance policy: exact prefixes, rejection, EOS and the token budget. Given the draft file as an argument, it also validates its 82 tensors and vocabulary. |
 | `vibevoice_asr.tokenizer` | CPU + model | Prompt token IDs against `tests/vibevoice/fixtures/prompts.json`. Set `GUFO_VIBEVOICE_MODEL` to the snapshot; otherwise it is skipped. |

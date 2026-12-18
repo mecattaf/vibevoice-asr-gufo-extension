@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 #include "dflash_model.hpp"
+#include "device_failure.hpp"
 #include "hip/audio_encoder.hpp"
 #include "hip/dflash.hpp"
 #include "hip/text_decoder.hpp"
@@ -121,19 +122,10 @@ public:
         throw;
       }
       result->timings.feature_extraction_ms = Millis(feature);
-      std::string context = request.context;
-      if (request.language && !request.language->empty()) {
-        if (request.language->size() > 64 ||
-            request.language->find_first_of("\r\n\0", 0, 3) !=
-                std::string::npos)
-          throw std::invalid_argument("invalid VibeVoice language hint");
-        if (!context.empty())
-          context += '\n';
-        context += "Spoken language hint: " + *request.language;
-      }
-      const auto prompt =
-          tokenizer_.Prompt(normalized.size() / kHop,
-                            static_cast<double>(audio.size()) / kRate, context);
+      const auto prompt = tokenizer_.Prompt(
+          normalized.size() / kHop, static_cast<double>(audio.size()) / kRate,
+          request.context, request.language ? std::string_view(*request.language)
+                                            : std::string_view{});
       result->prompt_tokens = prompt.size();
       if (prompt.size() > context_capacity_ ||
           request.max_new_tokens > context_capacity_ - prompt.size())
@@ -143,19 +135,13 @@ public:
             std::to_string(request.max_new_tokens) + " exceeds --context " +
             std::to_string(context_capacity_));
       const auto encode = Clock::now();
-      const float* embeddings;
-      try {
-        embeddings =
-            encoder_.Encode(normalized,
-                            {.seed = noise_seed_,
-                             .sample = noise_mode_ == NoiseMode::kSample,
-                             .captured_additive_noise = {}},
-                            stopped);
-      } catch (...) {
-        if (!(stopped && stopped()))
-          quarantined_ = true;
-        throw;
-      }
+      const float* embeddings = DeviceStep(quarantined_, [&] {
+        return encoder_.Encode(normalized,
+                               {.seed = noise_seed_,
+                                .sample = noise_mode_ == NoiseMode::kSample,
+                                .captured_additive_noise = {}},
+                               stopped);
+      });
       result->timings.audio_encoder_ms = Millis(encode);
       result->audio_tokens = encoder_.tokens();
       std::string published;
@@ -173,15 +159,11 @@ public:
         return request.on_text(text);
       };
       const auto generate = Clock::now();
-      try {
-        result->generated_ids = decoder_.Generate(
+      result->generated_ids = DeviceStep(quarantined_, [&] {
+        return decoder_.Generate(
             prompt, embeddings, encoder_.tokens(), request.max_new_tokens,
             stopped, callback, nullptr, draft_.get());
-      } catch (...) {
-        if (!(stopped && stopped()))
-          quarantined_ = true;
-        throw;
-      }
+      });
       result->timings.text_decoder_ms = Millis(generate);
       result->generated_token_count = result->generated_ids.size();
       result->decoded = tokenizer_.Decode(result->generated_ids, false);

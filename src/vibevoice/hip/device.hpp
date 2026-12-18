@@ -20,17 +20,18 @@
 #include <utility>
 #include <vector>
 
+#include "../device_failure.hpp"
 #include "../model_files.hpp"
 
 namespace gufo::models::vibevoice::hip {
 inline void Check(hipError_t code, const char* operation) {
   if (code != hipSuccess)
-    throw std::runtime_error(std::string(operation) + ": " +
+    throw DeviceFailure(std::string(operation) + ": " +
                              hipGetErrorString(code));
 }
 inline void CheckBlas(hipblasStatus_t code, const char* operation) {
   if (code != HIPBLAS_STATUS_SUCCESS)
-    throw std::runtime_error(std::string(operation) + ": " +
+    throw DeviceFailure(std::string(operation) + ": " +
                              std::to_string(code));
 }
 class Stream {

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "vibevoice_asr",
-  "version": "0.1.2",
-  "api_version": ">= 0.3.110",
+  "version": "0.1.3",
+  "api_version": ">= 0.3.110, < 0.3.115",
   "entry": "vibevoice_asr_register",
   "registration_target": "gufo_vibevoice_asr",
   "depends": [],
@@ -88,6 +88,15 @@
   "packages": [
     {
       "pkg_config": "granite-aotriton"
+    },
+    {
+      "nix": "rocmPackages.clr"
+    },
+    {
+      "nix": "rocmPackages.hipblas"
+    },
+    {
+      "nix": "rocmPackages.hipblaslt"
     }
   ],
   "options": [

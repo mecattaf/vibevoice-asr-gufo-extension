@@ -6,6 +6,8 @@
 #include <locale>
 #include <sstream>
 #include <stdexcept>
+
+#include "request.hpp"
 namespace gufo::models::vibevoice {
 Tokenizer::Tokenizer(const std::filesystem::path& directory) {
   auto root = ReadJson(directory / "tokenizer.json");
@@ -25,7 +27,7 @@ Tokenizer::Tokenizer(const std::filesystem::path& directory) {
   root["decoder"] = std::move(normalized_decoder);
   std::string error;
   impl_ = tokenization::QwenTokenizer::CreateFromTokenizerJson(root.dump(),
-                                                               152064, &error);
+                                                               kVocabularySize, &error);
   if (!impl_)
     throw std::invalid_argument("VibeVoice tokenizer: " + error);
   if (const auto* added = root.find("added_tokens"))
@@ -48,10 +50,11 @@ std::vector<std::uint32_t> Tokenizer::Encode(std::string_view text) const {
   return impl_->Encode(text);
 }
 std::vector<std::uint32_t> Tokenizer::Prompt(std::size_t count, double seconds,
-                                             std::string_view context) const {
-  if (!count || !std::isfinite(seconds) || seconds <= 0 ||
-      context.size() > 16384)
+                                             std::string_view input,
+                                             std::string_view language) const {
+  if (!count || !std::isfinite(seconds) || seconds <= 0)
     throw std::invalid_argument("invalid VibeVoice prompt metadata");
+  const auto context = PromptContext(input, language, impl_->SpecialTokens());
   const std::string prefix =
       "<|im_start|>system\nYou are a helpful assistant that transcribes audio "
       "input into text output in JSON "
@@ -72,6 +75,7 @@ std::vector<std::uint32_t> Tokenizer::Prompt(std::size_t count, double seconds,
   suffix << "<|im_end|>\n";
   const auto tail = impl_->Encode(suffix.str());
   ids.insert(ids.end(), tail.begin(), tail.end());
+  ValidatePrompt(ids, count);
   return ids;
 }
 std::string Tokenizer::Decode(std::span<const std::uint32_t> ids,

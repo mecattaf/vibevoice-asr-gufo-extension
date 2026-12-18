@@ -2,6 +2,8 @@
 // Copyright (c) 2026 gufo contributors; see THIRD_PARTY_NOTICES.md.
 #include "blas.hpp"
 
+#include "../device_failure.hpp"
+
 #if defined(ENGINE_ENABLE_HIP)
 
 #include <hipblaslt/hipblaslt.h>
@@ -89,7 +91,7 @@ void LaunchGemmBf16(hipblasHandle_t handle, const void* a_bf16,
     throw std::length_error("Qwen3-ASR GEMM dimensions exceed library limits");
   if (stream != nullptr &&
       hipblasSetStream(handle, stream) != HIPBLAS_STATUS_SUCCESS)
-    throw std::runtime_error("Qwen3-ASR hipBLAS stream setup failed");
+    throw DeviceFailure("Qwen3-ASR hipBLAS stream setup failed");
   const auto status = hipblasGemmEx(
       handle, HIPBLAS_OP_T, HIPBLAS_OP_N, static_cast<int>(m),
       static_cast<int>(batch_size), static_cast<int>(k), &kAlpha, a_bf16,
@@ -97,7 +99,7 @@ void LaunchGemmBf16(hipblasHandle_t handle, const void* a_bf16,
       &kBeta, y, HIP_R_32F, static_cast<int>(m), HIPBLAS_COMPUTE_32F,
       HIPBLAS_GEMM_DEFAULT);
   if (status != HIPBLAS_STATUS_SUCCESS)
-    throw std::runtime_error("Qwen3-ASR hipBLAS GEMM failed: " +
+    throw DeviceFailure("Qwen3-ASR hipBLAS GEMM failed: " +
                              std::to_string(status));
 }
 
@@ -233,7 +235,7 @@ bool GemmLt::Run(const void* a_bf16, const void* x_bf16, float* y,
       plan->x_layout, &kBeta, y, plan->y_layout, y, plan->y_layout,
       &plan->algorithm, impl_->workspace, plan->workspace_bytes, stream);
   if (status != HIPBLAS_STATUS_SUCCESS)
-    throw std::runtime_error("Qwen3-ASR hipBLASLt GEMM failed: " +
+    throw DeviceFailure("Qwen3-ASR hipBLASLt GEMM failed: " +
                              std::to_string(status));
   return true;
 }

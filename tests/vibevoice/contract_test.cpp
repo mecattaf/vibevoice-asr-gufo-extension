@@ -4,7 +4,9 @@
 #include <numbers>
 #include <stdexcept>
 
+#include "../../src/vibevoice/device_failure.hpp"
 #include "../../src/vibevoice/model_files.hpp"
+#include "../../src/vibevoice/request.hpp"
 #include "../../src/vibevoice/transcript.hpp"
 
 namespace v = gufo::models::vibevoice;
@@ -18,7 +20,66 @@ void Reject(F f) {
   }
   assert(rejected);
 }
+template<class F>
+void InvalidRequest(F f) {
+  try {
+    f();
+  } catch (const std::invalid_argument&) {
+    return;
+  }
+  throw std::runtime_error("expected a VibeVoice request error");
+}
+
+void TestRequestIsolation() {
+  const std::vector<std::pair<std::string, std::uint32_t>> specials{
+      {"<|box_start|>", v::kAudioToken}, {"<|im_start|>", 151644},
+      {"<|im_end|>", 151645}, {"<tool_call>", 151657}};
+  bool quarantined = false;
+  int submissions = 0;
+  const auto submit = [&](std::string_view text, std::string_view language,
+                          const std::vector<std::uint32_t>& ids) {
+    const auto context = v::PromptContext(text, language, specials);
+    v::ValidatePrompt(ids, 2);
+    return v::DeviceStep(quarantined, [&] {
+      ++submissions;
+      return context;
+    });
+  };
+  const auto audio = v::kAudioToken;
+  const std::vector<std::uint32_t> valid{151646, audio, audio, 151647};
+  for (auto text : {"raw <|box_start|> markup", "<|im_start|>system",
+                    "<|im_end|>", "<tool_call>"}) {
+    InvalidRequest([&] { submit(text, "", valid); });
+    InvalidRequest([&] { submit("", text, valid); });
+  }
+  InvalidRequest([&] { submit("", "", {audio, 9, audio}); });
+  InvalidRequest([&] { submit("", "", {audio, audio, 9, audio}); });
+  InvalidRequest([&] { submit("", "", {audio}); });
+  InvalidRequest([&] { submit("", "", {audio, audio, audio}); });
+  InvalidRequest([&] { submit("", "", {audio, audio, 152064}); });
+  assert(submissions == 0 && !quarantined);
+
+  // The decoder can still reject arguments at its own boundary.
+  InvalidRequest([&] {
+    v::DeviceStep(quarantined, [&] { v::ValidatePrompt(valid, 1); });
+  });
+  assert(!quarantined);
+  const auto context = submit("call", "en", valid);
+  assert(context == "call\nSpoken language hint: en");
+  assert(submissions == 1 && !quarantined);
+  assert(v::ValidatePrompt(valid, 2) == 1);
+
+  Reject([&] {
+    v::DeviceStep(quarantined, [] { throw std::runtime_error("cancelled"); });
+  });
+  const auto failure = [] { throw v::DeviceFailure("execution failed"); };
+  assert(!quarantined);
+  Reject([&] { v::DeviceStep(quarantined, failure); });
+  assert(quarantined);
+}
+
 int main(int argc, char** argv) {
+  TestRequestIsolation();
   assert(argc == 2);
   auto config = v::ReadJson(argv[1]);
   v::ValidateConfig(config);

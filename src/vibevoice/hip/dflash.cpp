@@ -2,6 +2,7 @@
 // 998aafe6, MIT (LICENSE.vibevoice_c); native
 // BF16 hipBLASLt/HIP execution reuses this bundle's Gufo-derived primitives.
 #include "../dflash_model.hpp"
+#include "../device_failure.hpp"
 #include "audio_ops.hpp"
 #include "blas.hpp"
 #include "dflash.hpp"
@@ -137,7 +138,7 @@ struct DFlash::Impl {
         if (!LaunchTextContextKV(key.get(), value.get(), layer.kn, rows,
                                  position, i, capacity, key_cache.get(),
                                  value_cache.get(), stream))
-          throw std::runtime_error("DFlash2 context injection rejected");
+          throw DeviceFailure("DFlash2 context injection rejected");
         Fence(cancelled);
       }
       frontier += rows;
@@ -217,7 +218,7 @@ struct DFlash::Impl {
                                   layer.kn, B, 28, 4, 128, frontier, 1e6F,
                                   1e-6F, key_cache.get(), value_cache.get(), i,
                                   capacity, stream))
-          throw std::runtime_error("DFlash2 block cache append rejected");
+          throw DeviceFailure("DFlash2 block cache append rejected");
         DFlashAttention(q.get(), key_cache.get(), value_cache.get(),
                         scratch.get(), i, frontier, capacity, scores.get(),
                         stream);
@@ -254,7 +255,7 @@ struct DFlash::Impl {
       Fence(cancelled);
       for (auto id : result)
         if (id >= 152064)
-          throw std::runtime_error(
+          throw DeviceFailure(
               "DFlash2 produced non-finite/invalid proposals");
       return result;
     } catch (...) {
@@ -307,7 +308,7 @@ void DFlash::AppendTaps(const void* taps, std::size_t rows,
                         std::size_t position, hipStream_t source_stream,
                         const std::function<bool()>& cancelled) {
   if (impl_->pending || impl_->seen)
-    throw std::logic_error("DFlash2 has uncommitted captured rows");
+    throw DeviceFailure("DFlash2 has uncommitted captured rows");
   Check(hipStreamSynchronize(source_stream), "finish external target taps");
   impl_->Inject(taps, rows, position, cancelled);
 }
