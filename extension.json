@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "vibevoice_asr",
   "version": "0.1.4",
-  "api_version": ">= 0.3.110, < 0.3.116",
+  "api_version": ">= 0.3.110, < 0.3.118",
   "entry": "vibevoice_asr_register",
   "registration_target": "gufo_vibevoice_asr",
   "depends": [],

@@ -17,7 +17,7 @@ model.
 
 ## Gufo compatibility
 
-This 0.1.4 candidate accepts extension API `>= 0.3.110, < 0.3.116`.
+Version 0.1.4 accepts extension API `>= 0.3.110, < 0.3.118`.
 The flake pins Gufo `c543aa5245a3a2a04f725e34dc98f5685c793cc0`
 (API 0.3.114). The upper bound protects the experimental tokenizer
 dependency. Use a Gufo build in this range with HIP enabled.
@@ -67,7 +67,7 @@ loads and the provider is available.
 The provider builds only into a Gufo built with HIP, on Linux. Against a Gufo
 without HIP, its target is skipped and the provider is not available.
 
-- **Gufo SDK** with extension API 0.3.110 through 0.3.115.
+- **Gufo SDK** with extension API 0.3.110 through 0.3.117.
   Configure stops with a message naming the missing target unless the SDK
   exports `hip::host`, `roc::hipblas`, `roc::hipblaslt` and
   `gufo::qwen_family`.
