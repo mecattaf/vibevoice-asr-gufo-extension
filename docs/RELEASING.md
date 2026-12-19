@@ -110,6 +110,7 @@ source change; local untracked files alter the tree digest too.
 
 | Release | Gufo it was built with | Extension API | GPU run of this repository's build |
 |---|---|---|---|
+| 0.1.4 | gufo-org/gufo main at `e9410e0c` | 0.3.117 | See the 0.1.4 release notes for request recovery and AMI results |
 | 0.1.3 | gufo-org/gufo main at `c543aa52` | 0.3.114 | See the request recovery checks in the 0.1.3 release notes |
 | 0.1.2 | gufo-org/gufo main at `e7b6c36e` | 0.3.110 | yes, `artifacts/release-gpu-check.json` |
 | 0.1.1 | `mecattaf/gufo` at `9c870733`, before #1869 and #1870 merged | 0.3.97 | none |

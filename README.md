@@ -200,7 +200,7 @@ and without the draft, field for field. Every number traces to
 |---|---|---|
 | `vibevoice_asr.contract` | CPU | Config, options, normalization, prompt validation, quarantine behavior and transcript parsing |
 | `vibevoice_asr.model_files` | CPU | Config validation and the safetensors mapping on a synthetic file |
-| `vibevoice_asr.dflash` | CPU | Draft acceptance policy: exact prefixes, rejection, EOS and the token budget. Given the draft file as an argument, it also validates its 82 tensors and vocabulary. |
+| `vibevoice_asr.dflash` | CPU | Draft acceptance policy: exact prefixes, rejection, EOS and the token budget. Given the draft directory containing `model.safetensors` as an argument, it also validates its 82 tensors and vocabulary. |
 | `vibevoice_asr.tokenizer` | CPU + model | Prompt token IDs against `tests/vibevoice/fixtures/prompts.json`. Set `GUFO_VIBEVOICE_MODEL` to the snapshot; otherwise it is skipped. |
 | `vibevoice_asr.attention_modes` | GPU | AOTriton, eager and math attention against an analytical BF16 reference |
 
