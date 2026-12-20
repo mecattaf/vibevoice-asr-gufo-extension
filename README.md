@@ -17,10 +17,10 @@ model.
 
 ## Gufo compatibility
 
-Version 0.1.4 accepts extension API `>= 0.3.110, < 0.3.118`.
+Version 0.1.5 declares extension API `>= 0.3.110`, so later 0.3 Gufo
+revisions accept it. The manifest sets no upper bound.
 The flake pins Gufo `c543aa5245a3a2a04f725e34dc98f5685c793cc0`
-(API 0.3.114). The upper bound protects the experimental tokenizer
-dependency. Use a Gufo build in this range with HIP enabled.
+(API 0.3.114). Use a Gufo build with HIP enabled.
 
 The provider uses two changes that are merged in Gufo:
 
@@ -32,7 +32,7 @@ The provider uses two changes that are merged in Gufo:
 The tokenizer comes from Gufo's experimental Qwen family header
 (`<gufo/ext/families/qwen/text/tokenizer.hpp>`, `gufo::qwen_family`). That
 header is outside the extension API's compatibility promise, so a Gufo update
-inside the API range can still break the build. Rebuild and run the tests
+can still break the build. A later release then fixes it. Rebuild and run the tests
 after upgrading.
 
 ## Install
@@ -67,7 +67,7 @@ loads and the provider is available.
 The provider builds only into a Gufo built with HIP, on Linux. Against a Gufo
 without HIP, its target is skipped and the provider is not available.
 
-- **Gufo SDK** with extension API 0.3.110 through 0.3.117.
+- **Gufo SDK** with extension API 0.3.110 or later.
   Configure stops with a message naming the missing target unless the SDK
   exports `hip::host`, `roc::hipblas`, `roc::hipblaslt` and
   `gufo::qwen_family`.

@@ -110,6 +110,7 @@ source change; local untracked files alter the tree digest too.
 
 | Release | Gufo it was built with | Extension API | GPU run of this repository's build |
 |---|---|---|---|
+| 0.1.5 | Same source as 0.1.4, manifest only | 0.3.117, not rebuilt | none; declares only the API floor `>= 0.3.110` so later Gufo revisions accept it |
 | 0.1.4 | gufo-org/gufo main at `e9410e0c` | 0.3.117 | See the 0.1.4 release notes for request recovery and AMI results |
 | 0.1.3 | gufo-org/gufo main at `c543aa52` | 0.3.114 | See the request recovery checks in the 0.1.3 release notes |
 | 0.1.2 | gufo-org/gufo main at `e7b6c36e` | 0.3.110 | yes, `artifacts/release-gpu-check.json` |
@@ -118,10 +119,10 @@ source change; local untracked files alter the tree digest too.
 
 0.1.0 and 0.1.1 were never listed in the registry and are not supported.
 
-Keep the minimum tested API and set the exclusive upper bound at the
-first untested revision because the Qwen tokenizer header is experimental.
-Before widening the range, install and test against the newly covered
-SDKs. Updating the default flake pin does not require raising the minimum.
+Keep the minimum tested API and declare no upper bound. The manifest
+accepts every later Gufo. The Qwen tokenizer header is experimental, so a
+later Gufo can break the build. A later release then fixes it. Updating
+the default flake pin does not require raising the minimum.
 
 For request-handling changes, run the contract and tokenizer tests with
 the real model files. On one server, send `raw <|box_start|> markup` in
