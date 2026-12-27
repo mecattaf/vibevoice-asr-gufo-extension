@@ -78,7 +78,7 @@ Gufo builds this release was checked against:
 | Gufo | Extension API | Built and installed | Provider available |
 |---|---|---|---|
 | v0.45.0 (`3b440f2445c2901626220821dc0f0ebb7b6a52c1`) | 0.3.138 | yes | yes; all three models served on it |
-| main `80fa31892f3c` | 0.3.147 | yes | listed by `gufo diagnose`; only a dots.scribe-mini 10 s clip was run, with output identical to v0.45.0 |
+| main `80fa31892f3c` | 0.3.147 | yes | both dots models transcribed a 30 s clip, with hints and streaming; VibeVoice-ASR was built but not run there |
 
 dots.scribe (30B) and VibeVoice-ASR were not run on main, and VibeVoice-ASR was
 run only on v0.45.0.
@@ -335,11 +335,11 @@ Each model has a `bench.json` for Gufo's `model-bench` (suites
 `single-request`, `multi-request` with 1, 2, 4 and 8 concurrent requests,
 `loading` and `memory`) in `docs/<model>/`:
 
-| Model | Config | Results |
+| Model | File | Results |
 |---|---|---|
-| `vibevoice-asr` | `docs/vibevoice-asr/bench.json` | not yet measured, see [QUALITY.md](docs/QUALITY.md#benchmarks-020) |
-| `dots-scribe-mini` | `docs/dots-scribe-mini/bench.json` | not yet measured, see [QUALITY.md](docs/QUALITY.md#benchmarks-020) |
-| `dots-scribe` | `docs/dots-scribe/bench.json` | not yet measured, see [QUALITY.md](docs/QUALITY.md#benchmarks-020) |
+| `vibevoice-asr` | `docs/vibevoice-asr/benchmarks.json` | 10 s clip in 1.67 s (6.0x real time), cold load 11.3 s, 25.4 GB peak; [details](docs/QUALITY.md#benchmarks-020) |
+| `dots-scribe-mini` | `docs/dots-scribe-mini/benchmarks.json` | 10 s clip in 1.46 s (6.9x real time), cold load 3.7 s, 7.4 GB peak; [details](docs/QUALITY.md#benchmarks-020) |
+| `dots-scribe` | `docs/dots-scribe/benchmarks.json` | 10 s clip in 4.24 s (2.4x real time), cold load 454.3 s (network mount), 65.0 GB peak; [details](docs/QUALITY.md#benchmarks-020) |
 
 ## Tests
 

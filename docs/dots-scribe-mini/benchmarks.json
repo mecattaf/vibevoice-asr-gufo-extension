@@ -1,0 +1,420 @@
+{
+  "schema": "gufo-benchmarks/2",
+  "model": {
+    "id": "dots-scribe-mini",
+    "name": "dots.scribe-mini",
+    "category": "asr",
+    "summary": "dots-studio dots.scribe-mini (1.7B): speaker-attributed, timestamped transcription, original BF16 weights on native HIP.",
+    "variants": {
+      "default": {
+        "label": "BF16"
+      }
+    },
+    "short": "dots.scribe-mini",
+    "class": "companion",
+    "format": "BF16 safetensors"
+  },
+  "hosts": {
+    "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1": {
+      "cppStandard": "C++20",
+      "cpuArchitecture": "x86_64",
+      "cpuLogicalCores": 32,
+      "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "cpuPhysicalCores": 16,
+      "cxxCompiler": "GCC 16.2.0",
+      "gpuArchitecture": "gfx1151",
+      "gpuComputeUnits": 40,
+      "gpuDriver": "amdgpu",
+      "gpuName": "AMD Radeon 8060S Graphics",
+      "gpuPciId": "1002:1586",
+      "kernelRelease": "7.4.0-rc6",
+      "memoryTotalBytes": 134303920128,
+      "memoryType": "LPDDR5X (Unified)",
+      "rocmVersion": "10.1.0",
+      "schemaVersion": "1.0.0",
+      "platform": "Strix Halo"
+    }
+  },
+  "engines": {
+    "gufo": {
+      "name": "Gufo",
+      "role": "subject"
+    }
+  },
+  "runs": {
+    "gufo-2026-12-27-3b440f24-single-request": {
+      "engine": "gufo",
+      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+      "dirty": false,
+      "build": "nix-release",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "48521",
+        "asr",
+        "--model",
+        "dots.scribe-mini-bf16",
+        "--served-model-name",
+        "bench",
+        "--context",
+        "16384"
+      ],
+      "notes": [
+        "clear-english-voice.wav, 10 s English speech, language en; median of 3 warm requests after 1 warm-up",
+        "wall time of a JSON response; first text from a separate streamed request (`stream=true`, first transcript.text.delta); stage times from Server-Timing, encode = features + audio encoder",
+        "transcript: It is said with truth that every building is constructed stone by stone, and the same may be said of knowledge. Extract."
+      ],
+      "date": "2026-12-27",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "vibevoice_asr",
+        "version": "0.2.0",
+        "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+      }
+    },
+    "gufo-2026-12-27-3b440f24-multi-request": {
+      "engine": "gufo",
+      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+      "dirty": false,
+      "build": "nix-release",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "46161",
+        "asr",
+        "--model",
+        "dots.scribe-mini-bf16",
+        "--served-model-name",
+        "bench",
+        "--context",
+        "16384"
+      ],
+      "notes": [
+        "C identical streamed requests of clear-english-voice.wav (10 s) per burst; 1 warm-up burst then 1 timed per level",
+        "first text = first transcript.text.delta; real-time speed together = C x audio / burst wall time; GTT extra = mem_info_gtt_used over the warm server's"
+      ],
+      "date": "2026-12-27",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "vibevoice_asr",
+        "version": "0.2.0",
+        "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+      }
+    },
+    "gufo-2026-12-27-3b440f24-memory": {
+      "engine": "gufo",
+      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+      "dirty": false,
+      "build": "nix-release",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "60789",
+        "asr",
+        "--model",
+        "dots.scribe-mini-bf16",
+        "--served-model-name",
+        "bench",
+        "--context",
+        "16384"
+      ],
+      "notes": [
+        "peak device-global hipMemGetInfo used (total - free), sampled every 100 ms, minus the 6.38 GiB in use before the server started"
+      ],
+      "date": "2026-12-27",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "vibevoice_asr",
+        "version": "0.2.0",
+        "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+      }
+    },
+    "gufo-2026-12-27-3b440f24-loading-2": {
+      "engine": "gufo",
+      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+      "dirty": false,
+      "build": "nix-release",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "33153",
+        "asr",
+        "--model",
+        "dots.scribe-mini-bf16",
+        "--served-model-name",
+        "bench",
+        "--context",
+        "16384"
+      ],
+      "notes": [
+        "file cache dropped before each launch; readiness = HTTP 200 on /ready"
+      ],
+      "date": "2026-12-27",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "vibevoice_asr",
+        "version": "0.2.0",
+        "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+      }
+    }
+  },
+  "suites": [
+    {
+      "id": "single-request",
+      "title": "Single request",
+      "fixed": {
+        "concurrency": 1
+      },
+      "axes": [
+        "audio_s"
+      ],
+      "metrics": [
+        "request_median_s",
+        "rtf",
+        "realtime_speed_x",
+        "first_text_s",
+        "audio_encode_s",
+        "text_generation_s"
+      ],
+      "description": "The 10 s English fixture; wall time of the JSON response, first text from a streamed request, stage times from Server-Timing.",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "audio_s": 10.0
+          },
+          "status": "measured",
+          "metrics": {
+            "request_median_s": {
+              "value": 1.456551
+            },
+            "rtf": {
+              "value": 0.145655,
+              "digits": 4
+            },
+            "realtime_speed_x": {
+              "value": 6.865533,
+              "digits": 1
+            },
+            "first_text_s": {
+              "value": 1.455953
+            },
+            "audio_encode_s": {
+              "value": 0.034026
+            },
+            "text_generation_s": {
+              "value": 1.41987
+            }
+          },
+          "run": "gufo-2026-12-27-3b440f24-single-request"
+        }
+      ]
+    },
+    {
+      "id": "multi-request",
+      "title": "Concurrent requests",
+      "fixed": {
+        "audio_s": 10.0
+      },
+      "axes": [
+        "concurrency"
+      ],
+      "metrics": [
+        "request_median_s",
+        "first_text_s",
+        "request_realtime_speed_x",
+        "realtime_speed_x",
+        "gtt_peak_extra_bytes",
+        "gtt_idle_extra_bytes"
+      ],
+      "description": "C streamed requests of the 10 s clip at once; GTT is `mem_info_gtt_used` over the warm server.",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "measured",
+          "metrics": {
+            "request_median_s": {
+              "value": 1.45754
+            },
+            "first_text_s": {
+              "value": 1.457331
+            },
+            "request_realtime_speed_x": {
+              "value": 6.860876,
+              "digits": 1
+            },
+            "realtime_speed_x": {
+              "value": 6.853893,
+              "digits": 1
+            },
+            "gtt_peak_extra_bytes": {
+              "value": 331112448,
+              "digits": 0
+            },
+            "gtt_idle_extra_bytes": {
+              "value": 331112448,
+              "digits": 0
+            }
+          },
+          "run": "gufo-2026-12-27-3b440f24-multi-request"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "measured",
+          "metrics": {
+            "request_median_s": {
+              "value": 2.186663
+            },
+            "first_text_s": {
+              "value": 2.186491
+            },
+            "request_realtime_speed_x": {
+              "value": 4.573179,
+              "digits": 1
+            },
+            "realtime_speed_x": {
+              "value": 6.85991,
+              "digits": 1
+            },
+            "gtt_peak_extra_bytes": {
+              "value": 331112448,
+              "digits": 0
+            },
+            "gtt_idle_extra_bytes": {
+              "value": 331112448,
+              "digits": 0
+            }
+          },
+          "run": "gufo-2026-12-27-3b440f24-multi-request"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "measured",
+          "metrics": {
+            "request_median_s": {
+              "value": 3.642672
+            },
+            "first_text_s": {
+              "value": 3.642444
+            },
+            "request_realtime_speed_x": {
+              "value": 2.745238,
+              "digits": 1
+            },
+            "realtime_speed_x": {
+              "value": 6.859508,
+              "digits": 1
+            },
+            "gtt_peak_extra_bytes": {
+              "value": 331112448,
+              "digits": 0
+            },
+            "gtt_idle_extra_bytes": {
+              "value": 331112448,
+              "digits": 0
+            }
+          },
+          "run": "gufo-2026-12-27-3b440f24-multi-request"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "measured",
+          "metrics": {
+            "request_median_s": {
+              "value": 6.546986
+            },
+            "first_text_s": {
+              "value": 6.54676
+            },
+            "request_realtime_speed_x": {
+              "value": 1.52742,
+              "digits": 1
+            },
+            "realtime_speed_x": {
+              "value": 6.869474,
+              "digits": 1
+            },
+            "gtt_peak_extra_bytes": {
+              "value": 331112448,
+              "digits": 0
+            },
+            "gtt_idle_extra_bytes": {
+              "value": 331112448,
+              "digits": 0
+            }
+          },
+          "run": "gufo-2026-12-27-3b440f24-multi-request"
+        }
+      ]
+    },
+    {
+      "id": "loading",
+      "title": "Loading time",
+      "fixed": {},
+      "axes": [
+        "model_variant"
+      ],
+      "metrics": [
+        "load_ready_s"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "model_variant": "default"
+          },
+          "status": "measured",
+          "metrics": {
+            "load_ready_s": {
+              "value": 3.728988,
+              "digits": 2
+            }
+          },
+          "run": "gufo-2026-12-27-3b440f24-loading-2"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Memory occupation",
+      "fixed": {},
+      "axes": [
+        "workload"
+      ],
+      "metrics": [
+        "peak_device_memory_bytes"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "10 s clip"
+          },
+          "status": "measured",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 7422275584
+            }
+          },
+          "run": "gufo-2026-12-27-3b440f24-memory"
+        }
+      ]
+    }
+  ]
+}

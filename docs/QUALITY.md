@@ -21,9 +21,9 @@ was run once more with 0.2.0 to check that its output did not change.
 
 | Model | Architecture | Weights | Accuracy | Speed and memory |
 |---|---|---|---|---|
-| `vibevoice-asr` | Qwen2.5 decoder, two causal audio encoders | `microsoft/VibeVoice-ASR-HF` `f22241c2`, BF16 | below (0.1.2); 0.2.0 output on the 300 s crop is unchanged | 96.5 s for the 300 s crop with the draft; suite numbers pending (see Benchmarks) |
-| `dots-scribe-mini` | Qwen3-ASR-1.7B | `dots-studio/dots.scribe-mini` `425a4694`, BF16 | [dots models](#dots-models-transcription-and-diarization-020) | faster than real time (0.32 to 0.53 of the audio length); suite numbers pending |
-| `dots-scribe` | Qwen3-Omni-MoE thinker, audio and text only | `dots-studio/dots.scribe` `da006c31`, BF16 | [dots models](#dots-models-transcription-and-diarization-020) | slower than real time on 10 minutes and more (0.94 to 1.18 of the audio length); 57.6 GiB of weights resident; suite numbers pending |
+| `vibevoice-asr` | Qwen2.5 decoder, two causal audio encoders | `microsoft/VibeVoice-ASR-HF` `f22241c2`, BF16 | below (0.1.2); 0.2.0 output on the 300 s crop is unchanged | 96.5 s for the 300 s crop with the draft (see Benchmarks) |
+| `dots-scribe-mini` | Qwen3-ASR-1.7B | `dots-studio/dots.scribe-mini` `425a4694`, BF16 | [dots models](#dots-models-transcription-and-diarization-020) | faster than real time (0.32 to 0.53 of the audio length) |
+| `dots-scribe` | Qwen3-Omni-MoE thinker, audio and text only | `dots-studio/dots.scribe` `da006c31`, BF16 | [dots models](#dots-models-transcription-and-diarization-020) | slower than real time on 10 minutes and more (0.94 to 1.18 of the audio length); 57.6 GiB of weights resident |
 
 Host and Gufo for the 0.2.0 runs: Gufo v0.45.0 (`3b440f2445c2901626220821dc0f0ebb7b6a52c1`,
 extension API 0.3.138), one AMD Radeon 8060S (Strix Halo, gfx1151), shared
@@ -40,24 +40,29 @@ concurrent requests, and 1 cold load for the loading suite. The clip is the 10 s
 English fixture of Gufo's tests. With one sample the standard deviation is not
 reported.
 
-The suite numbers are not in yet. Each model has one marker below, to be
-replaced by its table (cold load, request time for the 10 s clip, real-time
-speed, peak device memory) when the benchmarks are run on the frozen commit.
+Measured at `0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4`. Requests run one at a
+time, so concurrent requests queue and total speed stays flat. The cold loads of
+`vibevoice-asr` and `dots-scribe-mini` read a local NVMe drive. The one of
+`dots-scribe` read its 63.5 GB over a network mount, which bounds it: it is not
+a local load time.
 
 #### vibevoice-asr (with draft)
 
-<!-- TODO-BENCH vibevoice-asr -->
-Not yet measured.
+| Cold load | 10 s clip, one request | First streamed text | Audio encoder | Text generation | 8 at once, each | 8 at once, together | Peak device memory |
+|---|---|---|---|---|---|---|---|
+| 11.3 s | 1.67 s (6.0x real time) | 1.57 s | 0.33 s | 1.33 s | 7.53 s | 6.0x real time | 25.4 GB |
 
 #### dots-scribe-mini
 
-<!-- TODO-BENCH dots-scribe-mini -->
-Not yet measured.
+| Cold load | 10 s clip, one request | First streamed text | Audio encoder | Text generation | 8 at once, each | 8 at once, together | Peak device memory |
+|---|---|---|---|---|---|---|---|
+| 3.7 s | 1.46 s (6.9x real time) | 1.46 s | 0.03 s | 1.42 s | 6.55 s | 6.9x real time | 7.4 GB |
 
 #### dots-scribe
 
-<!-- TODO-BENCH dots-scribe -->
-Not yet measured.
+| Cold load (network mount) | 10 s clip, one request | First streamed text | Audio encoder | Text generation | 8 at once, each | 8 at once, together | Peak device memory |
+|---|---|---|---|---|---|---|---|
+| 454.3 s | 4.24 s (2.4x real time) | 4.24 s | 0.06 s | 4.18 s | 19.11 s | 2.4x real time | 65.0 GB |
 
 ### dots models: transcription and diarization (0.2.0)
 
@@ -188,6 +193,14 @@ attention and greedy decoding, on clips cut from the same AMI audio.
   3,706 tokens). The VibeVoice-ASR overlap crop with the draft again compared
   as `OUTPUT_IDENTICAL_PROVENANCE_DIFFERS` against the recorded 0.1.2
   response, and its response is byte-identical to the 0.2.0 run described next.
+- **Final checks on the benchmarked module** (`0b4fdae4`, v0.45.0 unless
+  noted). On the 30B, a request with `language` and `prompt` gave the same
+  output as one without, the joined stream equals the plain response, and a
+  request after a cancelled one was unchanged. The 30B overlap crop took 280.6 s
+  and its DER is that of the table above. The same hint and stream checks
+  passed on main `80fa31892f3c` for both dots models, on the 30 s clip.
+  VibeVoice-ASR with the draft compared as
+  `OUTPUT_IDENTICAL_PROVENANCE_DIFFERS` on all three recordings.
 - **Differential checks against upstream's code** (CPU, Python, 4.57.6 with
   XGrammar 0.1.33): 33,600 time-marker layouts, 1,100 prompts by token ID,
   63,000 transcript documents and 910 selector cases (about 118,000 greedy
@@ -203,8 +216,6 @@ attention and greedy decoding, on clips cut from the same AMI audio.
 
 #### Not verified
 
-- Streaming, cancellation and the `language` and `prompt` fields on the 30B,
-  and the 30B on main.
 - Recordings longer than 1,049 s. The 20-minute limit and the prompt length at
   20 minutes (18,020 tokens) follow from the code and arithmetic in the
   README, not from a run. The audio encoder was timed at 20 minutes (2.2 s
@@ -215,7 +226,6 @@ attention and greedy decoding, on clips cut from the same AMI audio.
   meetings.
 - The model revisions in the table above come from the lock file, not from
   inspecting the weights again.
-- Benchmark-suite numbers: see the marked blocks.
 
 ## What was measured, and with which version
 
