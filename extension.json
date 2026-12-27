@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "vibevoice_asr",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "api_version": ">= 0.3.110",
   "entry": "vibevoice_asr_register",
   "registration_target": "gufo_vibevoice_asr",
@@ -21,6 +21,36 @@
       ],
       "target": "gufo_vibevoice_asr_hip",
       "entry": "vibevoice_asr_provider_register",
+      "serving": {
+        "hip": true
+      }
+    },
+    {
+      "id": "dots-scribe-mini",
+      "capability": "speech_recognition",
+      "keys": [
+        "safetensors:dots_scribe_mini"
+      ],
+      "model_ids": [
+        "dots-scribe-mini"
+      ],
+      "target": "gufo_vibevoice_asr_hip",
+      "entry": "dots_scribe_mini_provider_register",
+      "serving": {
+        "hip": true
+      }
+    },
+    {
+      "id": "dots-scribe",
+      "capability": "speech_recognition",
+      "keys": [
+        "safetensors:dots_scribe"
+      ],
+      "model_ids": [
+        "dots-scribe"
+      ],
+      "target": "gufo_vibevoice_asr_hip",
+      "entry": "dots_scribe_provider_register",
       "serving": {
         "hip": true
       }
@@ -77,6 +107,52 @@
       "role": "test"
     },
     "vibevoice_component_trace": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "dots_config_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "dots_tokenizer_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "dots_prompt_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "dots_selector_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "dots_transcript_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "dots_encoder_trace": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "dots_decoder_trace": {
       "requires": [
         "hip",
         "linux",
@@ -157,7 +233,10 @@
     "LICENSE.granite",
     "LICENSE.aotriton",
     "LICENSE.vibevoice",
-    "LICENSE.vibevoice_c"
+    "LICENSE.vibevoice_c",
+    "LICENSE.dots",
+    "LICENSE.speech_cpp",
+    "LICENSE.hymemory"
   ],
   "tests": [
     {
@@ -182,6 +261,31 @@
     {
       "target": "vibevoice_attention_modes_test",
       "ctest": "vibevoice_asr.attention_modes"
+    },
+    {
+      "target": "dots_config_test",
+      "ctest": "vibevoice_asr.dots_config",
+      "check_pr": true
+    },
+    {
+      "target": "dots_tokenizer_test",
+      "ctest": "vibevoice_asr.dots_tokenizer",
+      "check_pr": true
+    },
+    {
+      "target": "dots_prompt_test",
+      "ctest": "vibevoice_asr.dots_prompt",
+      "check_pr": true
+    },
+    {
+      "target": "dots_selector_test",
+      "ctest": "vibevoice_asr.dots_selector",
+      "check_pr": true
+    },
+    {
+      "target": "dots_transcript_test",
+      "ctest": "vibevoice_asr.dots_transcript",
+      "check_pr": true
     }
   ],
   "test_labels": [
@@ -233,6 +337,72 @@
           },
           "include": [
             "model.safetensors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dots-scribe-mini",
+      "provider": "dots-scribe-mini",
+      "license": "Apache-2.0",
+      "description": "dots.scribe-mini (Qwen3-ASR-1.7B architecture, BF16): transcription with speaker diarization and timestamps as compact JSON segments; the language and prompt hints of a request are accepted and ignored",
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "entry": ".",
+          "source": {
+            "hf": "dots-studio/dots.scribe-mini",
+            "revision": "425a46947aa727bf9234daed0e4b4e8b45267dbf"
+          },
+          "include": [
+            "*.safetensors",
+            "model.safetensors.index.json",
+            "config.json",
+            "generation_config.json",
+            "preprocessor_config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "merges.txt",
+            "vocab.json",
+            "chat_template.json",
+            "LICENSE*",
+            "ATTRIBUTION*",
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dots-scribe",
+      "provider": "dots-scribe",
+      "license": "Apache-2.0",
+      "description": "dots.scribe 30B (Qwen3-Omni-MoE thinker, BF16, audio and text only): transcription with speaker diarization and timestamps as compact JSON segments; the language and prompt hints of a request are accepted and ignored",
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "entry": ".",
+          "source": {
+            "hf": "dots-studio/dots.scribe",
+            "revision": "da006c31b7914f22cf35cc889d3ecd4ef5b40ca3"
+          },
+          "include": [
+            "*.safetensors",
+            "model.safetensors.index.json",
+            "config.json",
+            "generation_config.json",
+            "preprocessor_config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "merges.txt",
+            "vocab.json",
+            "chat_template.json",
+            "LICENSE*",
+            "ATTRIBUTION*",
+            "README.md"
           ]
         }
       ]

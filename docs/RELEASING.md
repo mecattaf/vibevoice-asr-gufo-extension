@@ -22,9 +22,9 @@ another account is not a fallback.
    - Run Gufo's `tools/models/lock.py --check` on the repository.
    - `extension.json` must be valid JSON, with `api_version` matching the
      range in the README's "Gufo compatibility".
-   - Every included Gufo header must be public, or listed there.
-     `gufo/ext/families/qwen/text/tokenizer.hpp` is the one experimental
-     header.
+   - Every included Gufo header must be public. Since 0.2.0 the sources include
+     no experimental or family header (check with `grep -rn 'ext/experimental\|ext/families' src`)
+     and link no `gufo::qwen_family`.
    - Every linked library must be declared, or listed in the README's "Build
      requirements".
    - The tree must hold no weights, compiled artifacts, credentials or
@@ -102,6 +102,33 @@ another account is not a fallback.
    - Verify the author. A registry pull request is a submission, not a
      listing.
 
+## Releases that add models (0.2.0 and later)
+
+After a measured commit, only regular Markdown files, each model's
+`benchmarks.json`, the `artifacts/bench.json`, `artifacts/charts/*.svg` and
+`samples/` beside it (for example `docs/dots-scribe-mini/artifacts/bench.json`)
+and the `version` field of `extension.json` may change. The registry compares
+the trees of the measured and the released commit path by path and rejects
+anything else. That includes a new JSON file under `docs/artifacts/` and the
+model's own config `docs/<model>/bench.json`, which is not the exempt
+`artifacts/bench.json`: fix the config before measuring, not after. So:
+
+- The 0.2.0 numbers for the dots models live in `QUALITY.md` as tables, and
+  their receipts stay outside the repository. Do not add artifact JSON after
+  the freeze.
+- Every `TODO-RESULTS` and `TODO-BENCH` marker must be gone from the README and
+  `QUALITY.md` before the digest is computed. Run `grep -rn 'TODO-' README.md
+  docs` on a clean clone.
+- Each model has its own `docs/<model>/benchmarks.json` with a distinct
+  `model.id`. List all three paths in the release's `benchmarks`, and record
+  the extension on every subject run as `vibevoice_asr=VERSION@REVISION`.
+  Measure with `model-bench` from the Gufo release the numbers are
+  reported for.
+- Check that the build reads none of the exempt files: no `include()` of a
+  Markdown file, no generated source from one.
+- The registry entry's `classes` name every model id of `extension.json`, one
+  per provider here: `vibevoice-asr`, `dots-scribe-mini` and `dots-scribe`.
+
 Never edit a merged release in place. A fix gets a new source commit, a new
 version and a new reviewed release. Recompute the digest after the final
 source change; local untracked files alter the tree digest too.
@@ -110,6 +137,7 @@ source change; local untracked files alter the tree digest too.
 
 | Release | Gufo it was built with | Extension API | GPU run of this repository's build |
 |---|---|---|---|
+| 0.2.0 | Gufo v0.45.0 (`3b440f24`), also built and installed on main `80fa31892f3c` | 0.3.138 (main: 0.3.147) | yes for all three models on v0.45.0; on main only a dots.scribe-mini 10 s clip; results in `QUALITY.md`; the sources declare only the API floor `>= 0.3.110` |
 | 0.1.5 | Same source as 0.1.4, manifest only | 0.3.117, not rebuilt | none; declares only the API floor `>= 0.3.110` so later Gufo revisions accept it |
 | 0.1.4 | gufo-org/gufo main at `e9410e0c` | 0.3.117 | See the 0.1.4 release notes for request recovery and AMI results |
 | 0.1.3 | gufo-org/gufo main at `c543aa52` | 0.3.114 | See the request recovery checks in the 0.1.3 release notes |
@@ -120,9 +148,11 @@ source change; local untracked files alter the tree digest too.
 0.1.0 and 0.1.1 were never listed in the registry and are not supported.
 
 Keep the minimum tested API and declare no upper bound. The manifest
-accepts every later Gufo. The Qwen tokenizer header is experimental, so a
-later Gufo can break the build. A later release then fixes it. Updating
-the default flake pin does not require raising the minimum.
+accepts every later Gufo. From 0.2.0 on, the sources use only public headers,
+so a later Gufo should not break the build; if one does, a later release fixes
+it. Releases before 0.2.0 used the experimental Qwen tokenizer header (0.1.4 was
+registered with an upper bound). Updating the default flake pin does not
+require raising the minimum.
 
 For request-handling changes, run the contract and tokenizer tests with
 the real model files. On one server, send `raw <|box_start|> markup` in
