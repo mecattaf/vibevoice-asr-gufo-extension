@@ -1,5 +1,5 @@
 """Differential test of src/dots/{prompt,selector,transcript}.cpp against the
-dots.scribe Python (Apache-2.0, rednote-hilab). Run with the reference venv
+dots.scribe Python (Apache-2.0, studio-dots-ai). Run with the reference venv
 (`python -I`): diff_tm2s.py <layout|prompt|transcript|selector> <count> <seed>
 <runner> where <runner> is a command that takes the case lines on stdin and
 prints the C++ results, one line per case (see the *_test.cpp diff modes).

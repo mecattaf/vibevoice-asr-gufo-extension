@@ -1,4 +1,4 @@
-// Ported from dots.scribe (Apache-2.0, rednote-hilab): mini.py checked_result
+// Ported from dots.scribe (Apache-2.0, studio-dots-ai): mini.py checked_result
 // over schema.py parse_scribe_json. Every segment must survive upstream's own
 // cleaning, otherwise the result is an error (never a repaired transcript).
 #include "transcript.hpp"

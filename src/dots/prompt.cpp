@@ -1,5 +1,5 @@
 // Prompt and TM2S time-marker layout, ported from dots.scribe (Apache-2.0,
-// rednote-hilab): mini.py audio_span/chat_prompt and time_markers.py.
+// studio-dots-ai): mini.py audio_span/chat_prompt and time_markers.py.
 #include "prompt.hpp"
 
 #include <algorithm>

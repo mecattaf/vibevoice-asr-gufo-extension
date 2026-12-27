@@ -1,4 +1,4 @@
-// Ported from dots.scribe (Apache-2.0, rednote-hilab): mini_decoding.py
+// Ported from dots.scribe (Apache-2.0, studio-dots-ai): mini_decoding.py
 // TextGuard/loop_penalties, plus a byte-level automaton for the compact JSON
 // schema it hands to XGrammar (any_whitespace=False, separators "," and ":").
 #include "selector.hpp"

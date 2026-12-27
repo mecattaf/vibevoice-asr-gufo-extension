@@ -1,4 +1,4 @@
-// Prompt text copied from dots.scribe (Apache-2.0 licence, rednote-hilab):
+// Prompt text copied from dots.scribe (Apache-2.0 licence, studio-dots-ai):
 // src/dots_scribe/prompts/{system,user}_prompt.txt, trailing newlines removed.
 #pragma once
 namespace gufo::models::dots {
