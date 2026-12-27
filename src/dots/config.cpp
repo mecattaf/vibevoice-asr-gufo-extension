@@ -44,6 +44,12 @@ void OptionalFlag(const json::Value& parent, std::string_view key) {
   if (const auto* v = parent.find(std::string(key)); v && (!v->is_bool() || v->as_bool()))
     throw std::invalid_argument("unsupported dots config " + std::string(key));
 }
+// A key the dots checkpoints never carry; its presence marks another model.
+void Absent(const json::Value& parent, std::string_view key) {
+  if (parent.find(std::string(key)))
+    throw std::invalid_argument("not a dots.scribe checkpoint: has " +
+                                std::string(key));
+}
 void Real(const json::Value& parent, std::string_view key, double want) {
   const auto& v = Field(parent, key);
   if (!v.is_number() || v.as_double() != want)
@@ -124,6 +130,13 @@ ModelConfig ParseConfig(const gufo::json::Value& root) {
     Audio(audio, config.audio, "qwen3_asr_audio_encoder");
   } else {
     Architecture(root, "Qwen3OmniMoeForConditionalGeneration");
+    // The ordinary Qwen3-Omni checkpoints (Instruct, Captioner) share this
+    // thinker geometry but carry speech-output keys that dots.scribe lacks.
+    for (const char* key : {"talker_config", "code2wav_config",
+                            "tts_bos_token_id", "tts_eos_token_id",
+                            "tts_pad_token_id"})
+      Absent(root, key);
+    OptionalFlag(root, "enable_audio_output");
     Text(thinker, "model_type", "qwen3_omni_moe_thinker");
     Text(text, "model_type", "qwen3_omni_moe_text");
     Number(text, "num_experts", config.text.experts);

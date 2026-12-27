@@ -29,12 +29,10 @@ struct Prompt {
   std::size_t audio_tokens{};
 };
 // Family-specific order: Mini places audio before the user text, Omni after.
-// `context` is the caller's optional hint text (hotwords), `language` an
-// optional ISO code; both follow the upstream prompt wording or are rejected
-// with std::invalid_argument if upstream has no place for them.
+// Upstream's prompt has no slot for a language or context hint, so there are
+// no such parameters: the runner accepts those request fields and ignores them.
 Prompt BuildPrompt(const ModelConfig& config, const Tokenizer& tokenizer,
-                   std::size_t samples, std::string_view context,
-                   std::string_view language);
+                   std::size_t samples);
 std::size_t DefaultTokenBudget(Family family, std::size_t samples);
 
 }  // namespace gufo::models::dots

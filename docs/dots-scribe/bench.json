@@ -7,7 +7,7 @@
     "label": "dots.scribe 30B-A3B"
   },
   "files": {
-    "weights": "rednote-hilab/dots.scribe snapshot directory (BF16)"
+    "weights": "dots-studio/dots.scribe snapshot directory (BF16)"
   },
   "variants": {
     "default": {

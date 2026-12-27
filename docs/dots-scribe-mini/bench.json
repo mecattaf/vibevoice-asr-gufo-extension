@@ -7,7 +7,7 @@
     "label": "dots.scribe-mini 1.7B"
   },
   "files": {
-    "weights": "rednote-hilab/dots.scribe-mini snapshot directory (BF16)"
+    "weights": "dots-studio/dots.scribe-mini snapshot directory (BF16)"
   },
   "variants": {
     "default": {

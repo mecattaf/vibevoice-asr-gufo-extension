@@ -1,5 +1,5 @@
 {
-  description = "vibevoice_asr: Microsoft VibeVoice-ASR on AMD GPUs (HIP), as a Gufo extension";
+  description = "vibevoice_asr: Microsoft VibeVoice-ASR, dots.scribe-mini and dots.scribe on AMD GPUs (HIP), as a Gufo extension";
   # Default host for this release. The manifest lists the supported SDK range.
   inputs.gufo.url = "github:gufo-org/gufo/3b440f2445c2901626220821dc0f0ebb7b6a52c1";
   inputs.nixpkgs.follows = "gufo/nixpkgs";

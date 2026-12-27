@@ -129,6 +129,10 @@ void ParseTranscript(std::string_view raw, double duration,
     Fail("Missing transcript segments");
 
   std::vector<ext::TranscriptionSegment> segments;
+  // The text keeps the model's own order, so that the prefix published while
+  // streaming (CompletePrefixText) is always a prefix of the final text; only
+  // the segments are sorted.
+  std::string joined;
   for (const auto& item : list->items()) {
     if (!item.is_object())
       Fail("Incomplete or malformed segment");
@@ -151,6 +155,9 @@ void ParseTranscript(std::string_view raw, double duration,
     const double e = std::max(s, Round2(*end));
     if (e <= s)
       Fail("Incomplete or malformed segment");
+    if (s >= duration || e > duration + 1)
+      Fail("Timestamp outside the recording");
+    Append(joined, body);
     segments.push_back({s, e, body, label});
   }
   std::stable_sort(segments.begin(), segments.end(),
@@ -158,13 +165,8 @@ void ParseTranscript(std::string_view raw, double duration,
                      return x.start != y.start ? x.start < y.start
                                                : x.end < y.end;
                    });
-  std::string joined;
-  for (auto& segment : segments) {
-    if (segment.start >= duration || segment.end > duration + 1)
-      Fail("Timestamp outside the recording");
+  for (auto& segment : segments)
     segment.end = std::min(segment.end, duration);
-    Append(joined, segment.text);
-  }
   result->text = std::move(joined);
   result->segments = std::move(segments);
   result->segment_timestamp_source = ext::TranscriptionTimestampSource::kNative;

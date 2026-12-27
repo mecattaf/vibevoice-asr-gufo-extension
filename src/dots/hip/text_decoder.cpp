@@ -5,8 +5,6 @@
 #include "text_decoder.hpp"
 
 #include <atomic>
-#include <cstdio>
-#include <cstdlib>
 #include <thread>
 
 #include "../../vibevoice/device_failure.hpp"
@@ -99,8 +97,18 @@ void UploadExperts(DeviceWeights& weights, std::size_t layer,
     }
   };
   std::vector<std::thread> pool;
-  for (int i = 0; i < 16; ++i)
-    pool.emplace_back(worker);
+  try {
+    for (int i = 0; i < 16; ++i)
+      pool.emplace_back(worker);
+  } catch (...) {
+    // No thread could start (a pids limit): stop the others, then report it.
+    {
+      std::lock_guard lock(failure_mutex);
+      if (!failure)
+        failure = std::current_exception();
+      next = c.experts * 3;
+    }
+  }
   for (auto& t : pool)
     t.join();
   if (failure)
@@ -259,6 +267,11 @@ struct TextDecoder::Impl {
         bucket[index[r * K + s]].push_back(
             {static_cast<std::uint32_t>(r), weight[r * K + s]});
       }
+    // A row sends one slot to each expert; more than that (all-NaN logits
+    // select expert 0 K times) would overrun the grouped-GEMM scratch rows.
+    for (const auto& b : bucket)
+      if (b.size() > rows)
+        throw DeviceFailure("router produced a repeated expert");
     std::vector<std::uint32_t> tokens;
     std::vector<float> weights_list;
     std::vector<std::size_t> offset(E + 1);
@@ -296,21 +309,11 @@ struct TextDecoder::Impl {
     }
   }
 
-  // DOTS_DEBUG=1 prints a line after each stage of layer 0 (diagnostic).
-  void Mark(const char* what, std::size_t layer) {
-    static const bool on = std::getenv("DOTS_DEBUG") != nullptr;
-    if (!on || layer > 0)
-      return;
-    const auto status = hipStreamSynchronize(stream);
-    std::fprintf(stderr, "dots: %s -> %s\n", what, hipGetErrorString(status));
-  }
   void Run(std::size_t rows, std::uint32_t start, bool output_logits) {
     Stop();
-    Mark("run begin", 0);
     const float eps = cfg.epsilon;
     vv::LaunchTextRMSNorm(hidden.get(), layers.front().norm, act.get(), rows, H,
                           eps, stream);
-    Mark("first norm", 0);
     const auto heads = static_cast<std::uint32_t>(cfg.query_heads),
                kv = static_cast<std::uint32_t>(cfg.key_heads);
     for (std::size_t i = 0; i < layers.size(); ++i) {
@@ -321,19 +324,15 @@ struct TextDecoder::Impl {
                        Projection{l.k, k.get(), std::uint32_t(KD)},
                        Projection{l.v, v.get(), std::uint32_t(KD)}},
             act.get(), rows, H);
-      Mark("qkv", i);
       if (!vv::LaunchTextQkNormRoPE(q.get(), k.get(), v.get(), l.qnorm, l.knorm,
                                     rows, heads, kv, 128, start, cfg.rope_theta,
                                     eps, nullptr, nullptr, 0, 0, stream))
         throw DeviceFailure("QK norm launch rejected");
-      Mark("qknorm", i);
       attention->Run(q.get(), k.get(), v.get(), act.get(), rows, start, i,
                      stream);
-      Mark("attention", i);
       Gemm(l.o, act.get(), proj.get(), rows, H, QD);
       vv::LaunchTextResidualAddRMSNorm(hidden.get(), proj.get(), l.post,
                                        act.get(), rows, H, eps, stream);
-      Mark("o and residual", i);
       if (moe) {
         if (rows == 1)
           MoeDecode(l, experts[i]);
@@ -346,7 +345,6 @@ struct TextDecoder::Impl {
         vv::LaunchTextSwiGLU(gate.get(), up.get(), act.get(), rows * I, stream);
         Gemm(l.down, act.get(), ffn.get(), rows, H, I);
       }
-      Mark("ffn", i);
       vv::LaunchTextResidualAddRMSNorm(
           hidden.get(), ffn.get(),
           i + 1 < layers.size() ? layers[i + 1].norm : norm, act.get(), rows, H,

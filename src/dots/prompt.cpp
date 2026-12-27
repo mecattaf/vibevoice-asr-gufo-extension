@@ -61,13 +61,7 @@ std::vector<TimeMarker> TimeMarkers(Family family, std::size_t samples) {
 }
 
 Prompt BuildPrompt(const ModelConfig& config, const Tokenizer& tokenizer,
-                   std::size_t samples, std::string_view context,
-                   std::string_view language) {
-  // Upstream's prompt has no place for hints or a language.
-  if (!context.empty())
-    throw std::invalid_argument("dots.scribe has no prompt slot for context");
-  if (!language.empty())
-    throw std::invalid_argument("dots.scribe has no prompt slot for language");
+                   std::size_t samples) {
   const auto markers = TimeMarkers(config.family, samples);
   const auto slots = AudioTokenCount(config.family,
                                      FrameCount(config.family, samples));

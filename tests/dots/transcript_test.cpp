@@ -64,8 +64,16 @@ void Cases() {
   ParseTranscript(one, 10.0, &r);
   Check(r.segments.size() == 2 && r.segments[0].text == "a" &&
             r.segments[0].start == 0.42 && r.segments[1].text == "b" &&
-            *r.segments[1].speaker == "speaker_1" && r.text == "a b",
-        "sorted by start, text stripped");
+            *r.segments[1].speaker == "speaker_1" && r.text == "b a",
+        "segments sorted by start, text in the model's order and stripped");
+  // Equal starts, longer turn first: the text must still extend the prefix
+  // published while streaming.
+  const std::string overlap =
+      R"({"speaker_count":2,"segments":[{"speaker":"speaker_0","start_s":5.0,"end_s":9.0,"text":"long turn"},{"speaker":"speaker_1","start_s":5.0,"end_s":6.0,"text":"overlap"}]})";
+  ParseTranscript(overlap, 10.0, &r);
+  Check(r.segments[0].text == "overlap" && r.text == "long turn overlap" &&
+            r.text.starts_with(CompletePrefixText(overlap)),
+        "text extends the streamed prefix when segments are reordered");
   Check(r.segment_timestamp_source == gufo::ext::TranscriptionTimestampSource::kNative,
         "native timestamps");
   ParseTranscript(R"({"speaker_count":1,"segments":[{"speaker":"speaker_0","start_s":9,"end_s":10.5,"text":"x"}]})",

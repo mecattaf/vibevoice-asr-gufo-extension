@@ -72,7 +72,7 @@ void Prompts(const std::string& fixtures, const char* family, const char* env) {
     return;
   const auto config = Config(fixtures, family);
   const Tokenizer tokenizer(directory);
-  const auto p = BuildPrompt(config, tokenizer, 160000, "", "");
+  const auto p = BuildPrompt(config, tokenizer, 160000);
   std::size_t pads = 0, digits = 0;
   for (auto id : p.ids) {
     pads += id == config.audio_token;
@@ -80,20 +80,6 @@ void Prompts(const std::string& fixtures, const char* family, const char* env) {
   }
   Check(pads == 130 && p.audio_tokens == 130, "audio slots");
   Check(digits >= 5, "marker digits");
-  bool threw = false;
-  try {
-    (void)BuildPrompt(config, tokenizer, 160000, "hotword", "");
-  } catch (const std::invalid_argument&) {
-    threw = true;
-  }
-  Check(threw, "context rejected");
-  threw = false;
-  try {
-    (void)BuildPrompt(config, tokenizer, 160000, "", "en");
-  } catch (const std::invalid_argument&) {
-    threw = true;
-  }
-  Check(threw, "language rejected");
 }
 void Diff(const std::string& fixtures) {
   const ModelConfig configs[] = {Config(fixtures, "mini"), Config(fixtures, "omni")};
@@ -109,7 +95,7 @@ void Diff(const std::string& fixtures) {
     for (const auto& m : TimeMarkers(f, samples))
       std::cout << ' ' << m.slot << ':' << m.second;
     if (tokenizers[k]) {
-      const auto p = BuildPrompt(configs[k], *tokenizers[k], samples, "", "");
+      const auto p = BuildPrompt(configs[k], *tokenizers[k], samples);
       std::cout << " | " << p.ids.size() << ' ' << Hash(p.ids);
     }
     std::cout << '\n';

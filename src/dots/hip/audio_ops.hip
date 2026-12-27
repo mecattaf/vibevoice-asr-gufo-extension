@@ -1,4 +1,4 @@
-// Derived from Gufo v0.41.0 src/models/dots/hip/{audio_ops,convolution}.hip
+// Derived from Gufo v0.41.0 src/models/qwen3_asr/hip
 // (MIT, Copyright (c) 2026 gufo contributors; see THIRD_PARTY_NOTICES.md).
 // Changes: width and head count are arguments, attention is windowed, and the
 // log-mel frontend runs on the device.

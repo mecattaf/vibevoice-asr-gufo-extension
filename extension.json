@@ -345,7 +345,7 @@
       "id": "dots-scribe-mini",
       "provider": "dots-scribe-mini",
       "license": "Apache-2.0",
-      "description": "dots.scribe-mini (Qwen3-ASR-1.7B architecture, BF16): transcription with speaker diarization and timestamps as compact JSON segments",
+      "description": "dots.scribe-mini (Qwen3-ASR-1.7B architecture, BF16): transcription with speaker diarization and timestamps as compact JSON segments; the language and prompt hints of a request are accepted and ignored",
       "components": [
         {
           "role": "weights",
@@ -378,7 +378,7 @@
       "id": "dots-scribe",
       "provider": "dots-scribe",
       "license": "Apache-2.0",
-      "description": "dots.scribe 30B (Qwen3-Omni-MoE thinker, BF16, audio and text only): transcription with speaker diarization and timestamps as compact JSON segments",
+      "description": "dots.scribe 30B (Qwen3-Omni-MoE thinker, BF16, audio and text only): transcription with speaker diarization and timestamps as compact JSON segments; the language and prompt hints of a request are accepted and ignored",
       "components": [
         {
           "role": "weights",

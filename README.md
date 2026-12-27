@@ -21,6 +21,38 @@ carries TM2S time markers: plain integer text tokens (`0`, `2`, `4`, ...)
 inside the run of `<|audio_pad|>` tokens, and the model answers with compact
 JSON segments.
 
+What to expect from the dots models, in short (numbers and sources in
+`docs/QUALITY.md`):
+
+- **Close to upstream, not identical.** Output is close to what upstream's
+  Transformers run gives for the same audio, but not the same. On the 10 s and
+  30 s reference clips, Mini generated the same number of tokens as the
+  reference and differed in timestamps (by 0.05 to 0.7 s) and one punctuation
+  mark; the 30B differed in a few words and, on the 10 s clip, by one token.
+  The reference was run in BF16 on the CPU and this extension on the GPU.
+- **Windowed audio attention.** The audio encoder attends inside windows of
+  104 tokens, as upstream's vLLM path does. Upstream's Transformers
+  reference attends over the whole recording. On the one recording where
+  both were tried (a 300 s crop), dots.scribe-mini scored 25.92% cpWER with
+  full attention and 12.82% windowed, so windowed is the default and the only
+  mode served. dots.scribe (30B) was scored windowed only.
+- **Speed.** dots.scribe-mini runs faster than real time on the recordings
+  tested. dots.scribe (30B) runs slower than real time on the two longer
+  recordings (1.13 and 1.18 times the audio length) and about at real time on
+  the 300 s crop (0.94).
+- **Hints are ignored.** `language` and `prompt` fields are accepted and
+  ignored: upstream's prompt has no place for them.
+- **At most 20 minutes per request**, and at most 22,000 output tokens.
+- **Compared with the recorded baselines** (Nemotron 3.5 Transcribe and
+  VibeVoice-ASR, same three recordings and scorer), both dots models score a
+  lower cpWER and a lower DER than VibeVoice-ASR on all three. Against
+  Nemotron they win on cpWER except on the whole 1,049 s meeting, where
+  Nemotron scores 11.12% against 12.36% (Mini) and 13.27% (30B); on the
+  held-out meeting Mini and Nemotron are level (21.81% and 21.88%); and
+  Nemotron's DER with a 250 ms collar on the 300 s crop (22.73%) is below the
+  30B's (23.58%). Nemotron is also much faster (84 s for the whole meeting,
+  against 557 s for Mini and 1,240 s for the 30B) and gives word times.
+
 One VibeVoice request transcribes one whole recording, up to an hour, in a
 single decoder context. Speaker labels are therefore consistent across the
 recording. Gufo invents no times or speakers; every segment comes from the
@@ -45,8 +77,11 @@ Gufo builds this release was checked against:
 
 | Gufo | Extension API | Built and installed | Provider available |
 |---|---|---|---|
-| v0.45.0 (`3b440f2445c2901626220821dc0f0ebb7b6a52c1`) | 0.3.138 | TODO-RESULTS | TODO-RESULTS |
-| main `80fa31892f3c` | 0.3.147 | TODO-RESULTS | TODO-RESULTS |
+| v0.45.0 (`3b440f2445c2901626220821dc0f0ebb7b6a52c1`) | 0.3.138 | yes | yes; all three models served on it |
+| main `80fa31892f3c` | 0.3.147 | yes | listed by `gufo diagnose`; only a dots.scribe-mini 10 s clip was run, with output identical to v0.45.0 |
+
+dots.scribe (30B) and VibeVoice-ASR were not run on main, and VibeVoice-ASR was
+run only on v0.45.0.
 
 The VibeVoice provider uses two changes that are merged in Gufo:
 
@@ -123,12 +158,43 @@ The three models share the `asr` service and are told apart by the checkpoint
 given to `--model`. For the dots models:
 
 ```sh
-gufo serve --port 8080 asr --model dots-scribe-mini --context 16384
-gufo serve --port 8080 asr --model dots-scribe --context 16384
+gufo serve --port 8080 asr --model dots-scribe-mini --context 40960
+gufo serve --port 8080 asr --model dots-scribe --context 49152
 ```
 
-(TODO-RESULTS: confirm these options against the measured run. The
-benchmark configurations use `--context 16384`.)
+These are the contexts of the measured runs (Mini at 40960, the 30B at
+49152). Those runs also passed `--max-request-bytes 268435456`; the default
+limit of 128 MiB already fits 20 minutes of 16 kHz mono 16-bit WAV (38 MB).
+
+```sh
+curl http://127.0.0.1:8080/v1/audio/transcriptions \
+  -F file=@meeting.wav -F model=dots-scribe-mini \
+  -F response_format=verbose_json
+```
+
+The dots models take no draft and none of the `--vibevoice-*` options. A
+`language` or `prompt` field in the request is accepted and ignored.
+
+What the context must hold for the dots models:
+
+- the prompt is about 575 tokens, plus 13 per second of audio, plus the time
+  markers (one every two seconds, a token per digit): 712 tokens for 10 s,
+  992 for 30 s and about 15,800 for 1,049 s and 18,020 for 20 minutes;
+- a request that names no budget gets half of `--context`, at most 22,000
+  tokens, which is also the most a request may ask for;
+- the measured recordings produced 9.1 to 14.3 output tokens per second of
+  audio, so 20 minutes needs about 11,000 to 17,200 tokens;
+- at `--context 40960` the default budget is 20,480 and 20 minutes of audio
+  fits (18,020 + 20,480 = 38,500); at 49152 the budget is 22,000
+  (18,020 + 22,000 = 40,020);
+- `--context 16384` gives a budget of 8,192 and fits recordings of up to
+  about 525 s (8 minutes 45 s), which is also what the benchmark
+  configurations need for their 10 s clip. A longer recording is rejected
+  with a message naming the three numbers.
+
+The `gufo transcribe` default `--context` of 1024 is too small for any dots
+request (a 10 s clip alone has 712 prompt tokens); pass `--context`. This
+follows from the arithmetic above and was not run.
 
 The VibeVoice configuration measured in `docs/QUALITY.md`:
 
@@ -155,13 +221,15 @@ gufo transcribe --model vibevoice-asr --context 73728 recording.wav # up to an h
 FLAC, MP3, Ogg, WebM and M4A. Its default request limit is 128 MiB, which an
 hour of 16 kHz mono WAV fits; raise `--max-request-bytes` for larger files.
 
-The prompt and language hint are plain text. The runner rejects tokenizer
-control strings in either field and checks that the prompt has one contiguous
-run of audio slots of exactly the expected length before GPU encoding.
+For VibeVoice-ASR the prompt and language hint are plain text. The runner
+rejects tokenizer control strings in either field and checks that the prompt
+has one contiguous run of audio slots of exactly the expected length before GPU
+encoding. The dots models accept both fields and ignore them.
 A rejected request leaves the loaded runner available for the next recording.
 
 On hosts with `TranscriptionResult::invalid_request`, a rejected prompt,
-language hint or combined prompt and output budget returns HTTP 400 with
+language hint (VibeVoice-ASR) or combined prompt and output budget returns
+HTTP 400 with
 code `invalid_transcription_request`. Streaming clients receive that code
 in an error event. Older hosts retain their original status mapping.
 
@@ -200,11 +268,25 @@ everything the model wrote.
 ## Limits
 
 - **English-centric.** Every measurement here is of English meetings. A
-  `language` field is passed to the model as a text hint; other languages
-  are untested here.
-- **Duration and tokens.** At most 3,600 s of audio and, over HTTP, 65,536
-  output tokens per request. The prompt plus the output budget must also fit
+  `language` field is passed to VibeVoice-ASR as a text hint (the dots models
+  ignore it); other languages are untested here.
+- **Duration and tokens.** VibeVoice-ASR takes at most 3,600 s of audio and,
+  over HTTP, 65,536 output tokens per request. The dots models take at most
+  1,200 s (20 minutes) and 22,000 output tokens. The prompt plus the output budget must also fit
   in `--context`. A longer recording is rejected, not split.
+- **dots models: no hints, not exact.** `language` and `prompt` are accepted
+  and ignored. Output is close to upstream's Transformers run but not
+  identical, because the audio attention is windowed (as in upstream's vLLM
+  path, not as in the Transformers reference). Mini scored 12.82% cpWER
+  windowed and 25.92% with full attention on the one recording where both
+  were tried; the 30B was scored windowed only. Mini named five speakers on
+  the whole meeting, which has four.
+- **dots.scribe (30B) is slower than real time** on recordings of 10 minutes
+  and longer. It decoded at about 9 to 15 tokens per second, and its prefill
+  is untuned. A 20-minute request can take over 20 minutes; set client
+  timeouts accordingly. It keeps 57.6 GiB of weights resident.
+- **The dots models are English-tested only**, on the same meetings as
+  VibeVoice-ASR, and give utterance-level times, not word times.
 - **AMD HIP only.** There is no CPU or Vulkan path. The AOTriton images are
   built for gfx115x, and the measurements in `docs/QUALITY.md` are all on
   gfx1151 (Strix Halo).
@@ -229,8 +311,23 @@ The responses equal those recorded with this provider's earlier builds, with
 and without the draft, field for field. Every number traces to
 `docs/artifacts/`.
 
-dots.scribe-mini and dots.scribe, 0.2.0, served by Gufo v0.45.0: accuracy
-numbers are TODO-RESULTS (see `docs/QUALITY.md`).
+dots.scribe-mini and dots.scribe, 0.2.0, served by Gufo v0.45.0 on the same
+GPU, scored as above on the same three recordings (cpWER; DER with no collar
+and with a 250 ms collar):
+
+| Recording | Mini cpWER | Mini DER | 30B cpWER | 30B DER |
+|---|---|---|---|---|
+| Overlap crop, 300 s | 12.82% | 22.05% / 18.95% | 14.23% | 26.84% / 23.58% |
+| Whole ES2004a, 1,049 s | 12.36% | 14.11% / 9.93% | 13.27% | 17.46% / 8.96% |
+| Holdout IS1009a, 600 s | 21.81% | 19.49% / 14.44% | 14.54% | 17.87% / 12.79% |
+
+Request times were 99.6, 556.8 and 189.5 s for Mini and 281.8, 1,240.4 and
+679.4 s for the 30B, in the same order. VibeVoice-ASR with the draft, rerun on
+0.2.0, gave the overlap crop's earlier output unchanged (20.70% cpWER, 2,596
+tokens, 96.5 s). Nemotron 3.5 Transcribe's recorded scores are 16.76%, 11.12%
+and 21.88% cpWER. The numbers come from one request per recording; the
+comparison with those baselines, the windowed and full-attention experiment
+and what was not verified are in `docs/QUALITY.md`.
 
 ## Benchmarks
 
@@ -240,9 +337,9 @@ Each model has a `bench.json` for Gufo's `model-bench` (suites
 
 | Model | Config | Results |
 |---|---|---|
-| `vibevoice-asr` | `docs/vibevoice-asr/bench.json` | TODO-RESULTS |
-| `dots-scribe-mini` | `docs/dots-scribe-mini/bench.json` | TODO-RESULTS |
-| `dots-scribe` | `docs/dots-scribe/bench.json` | TODO-RESULTS |
+| `vibevoice-asr` | `docs/vibevoice-asr/bench.json` | not yet measured, see [QUALITY.md](docs/QUALITY.md#benchmarks-020) |
+| `dots-scribe-mini` | `docs/dots-scribe-mini/bench.json` | not yet measured, see [QUALITY.md](docs/QUALITY.md#benchmarks-020) |
+| `dots-scribe` | `docs/dots-scribe/bench.json` | not yet measured, see [QUALITY.md](docs/QUALITY.md#benchmarks-020) |
 
 ## Tests
 

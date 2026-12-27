@@ -108,6 +108,17 @@ int main(int argc, char** argv) {
   root = json::parse(Read(omni / "config.json"));
   root["thinker_config"]["text_config"]["use_sliding_window"] = true;
   Check(Throws(root), "omni sliding window");
+  // Ordinary Qwen3-Omni checkpoints share the thinker geometry; the keys of
+  // their speech output keep them out of both probes.
+  for (const char* key : {"talker_config", "code2wav_config", "tts_bos_token_id",
+                          "tts_eos_token_id", "tts_pad_token_id"}) {
+    root = json::parse(Read(omni / "config.json"));
+    root[key] = 1;
+    Check(Throws(root), key);
+  }
+  root = json::parse(Read(omni / "config.json"));
+  root["enable_audio_output"] = true;
+  Check(Throws(root), "omni audio output");
   Check(Throws(json::parse("{}")) && Throws(json::parse("[1]")), "empty config");
   Check(Throws(json::parse(Read(qwen / "config.json"))), "ordinary Qwen3-ASR");
   Check(Throws(json::parse(Read(vibe / "config.json"))), "VibeVoice config");

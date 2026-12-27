@@ -30,6 +30,8 @@ double Millis(Clock::time_point start) {
       .count();
 }
 constexpr std::uint64_t kMaximumAudioSeconds = 1200;  // upstream's own limit
+// The encoder reflect-pads by half its 400-point FFT and needs more samples.
+constexpr std::size_t kMinimumAudioSamples = 201;
 constexpr std::size_t kMaximumNewTokens = 22000;
 // Streaming re-decodes the whole output, so publish every few tokens only.
 constexpr std::size_t kStreamStride = 16;
@@ -130,22 +132,24 @@ public:
       result->sample_rate = kSampleRate;
       result->audio_samples = audio.size();
       result->timings.decode_audio_ms = Millis(decode);
-      if (audio.empty() ||
+      if (audio.size() < kMinimumAudioSamples ||
           audio.size() > kMaximumAudioSeconds * kSampleRate ||
           !std::ranges::all_of(audio,
                                [](float v) { return std::isfinite(v); })) {
         result->invalid_audio = true;
         throw std::invalid_argument(
-            "dots audio must be finite, nonempty and at most " +
+            "dots audio must be finite, longer than " +
+            std::to_string(kMinimumAudioSamples - 1) +
+            " samples and at most " +
             std::to_string(kMaximumAudioSeconds) + " seconds");
       }
       const auto feature = Clock::now();
       result->mel_frames = FrameCount(config_.family, audio.size());
       Prompt prompt;
       try {
-        prompt = BuildPrompt(config_, *tokenizer_, audio.size(), request.context,
-                             request.language ? std::string_view(*request.language)
-                                              : std::string_view{});
+        // request.language and request.context are accepted and ignored:
+        // upstream's prompt has no slot for either.
+        prompt = BuildPrompt(config_, *tokenizer_, audio.size());
       } catch (const std::invalid_argument& e) {
         throw vv::InvalidPrompt(e.what());
       }
