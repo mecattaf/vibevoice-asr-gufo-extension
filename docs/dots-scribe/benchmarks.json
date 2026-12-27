@@ -42,7 +42,7 @@
     }
   },
   "runs": {
-    "gufo-2026-12-27-3b440f24-loading": {
+    "gufo-2026-12-27-3b440f24-loading-2": {
       "engine": "gufo",
       "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
       "dirty": false,
@@ -51,7 +51,7 @@
         "gufo",
         "serve",
         "--port",
-        "58775",
+        "59077",
         "asr",
         "--model",
         "dots.scribe-30b-bf16",
@@ -62,7 +62,7 @@
       ],
       "notes": [
         "file cache dropped before each launch; readiness = HTTP 200 on /ready",
-        "weights read over a network mount, which bounds this time; the other models of this extension were loaded from a local NVMe drive"
+        "weights on a local NVMe drive"
       ],
       "date": "2026-12-27",
       "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
@@ -383,11 +383,11 @@
           "status": "measured",
           "metrics": {
             "load_ready_s": {
-              "value": 454.274404,
+              "value": 23.058062,
               "digits": 2
             }
           },
-          "run": "gufo-2026-12-27-3b440f24-loading"
+          "run": "gufo-2026-12-27-3b440f24-loading-2"
         }
       ]
     },

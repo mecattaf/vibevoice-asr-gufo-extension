@@ -41,10 +41,9 @@ English fixture of Gufo's tests. With one sample the standard deviation is not
 reported.
 
 Measured at `0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4`. Requests run one at a
-time, so concurrent requests queue and total speed stays flat. The cold loads of
-`vibevoice-asr` and `dots-scribe-mini` read a local NVMe drive. The one of
-`dots-scribe` read its 63.5 GB over a network mount, which bounds it: it is not
-a local load time.
+time, so concurrent requests queue and total speed stays flat. The cold loads read
+a local NVMe drive. The one of `dots-scribe` was measured again after 0.2.0 was
+tagged: the file at that tag has 454.3 s, read over a network mount.
 
 #### vibevoice-asr (with draft)
 
@@ -60,9 +59,9 @@ a local load time.
 
 #### dots-scribe
 
-| Cold load (network mount) | 10 s clip, one request | First streamed text | Audio encoder | Text generation | 8 at once, each | 8 at once, together | Peak device memory |
+| Cold load | 10 s clip, one request | First streamed text | Audio encoder | Text generation | 8 at once, each | 8 at once, together | Peak device memory |
 |---|---|---|---|---|---|---|---|
-| 454.3 s | 4.24 s (2.4x real time) | 4.24 s | 0.06 s | 4.18 s | 19.11 s | 2.4x real time | 65.0 GB |
+| 23.1 s | 4.24 s (2.4x real time) | 4.24 s | 0.06 s | 4.18 s | 19.11 s | 2.4x real time | 65.0 GB |
 
 ### dots models: transcription and diarization (0.2.0)
 

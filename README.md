@@ -339,7 +339,7 @@ Each model has a `bench.json` for Gufo's `model-bench` (suites
 |---|---|---|
 | `vibevoice-asr` | `docs/vibevoice-asr/benchmarks.json` | 10 s clip in 1.67 s (6.0x real time), cold load 11.3 s, 25.4 GB peak; [details](docs/QUALITY.md#benchmarks-020) |
 | `dots-scribe-mini` | `docs/dots-scribe-mini/benchmarks.json` | 10 s clip in 1.46 s (6.9x real time), cold load 3.7 s, 7.4 GB peak; [details](docs/QUALITY.md#benchmarks-020) |
-| `dots-scribe` | `docs/dots-scribe/benchmarks.json` | 10 s clip in 4.24 s (2.4x real time), cold load 454.3 s (network mount), 65.0 GB peak; [details](docs/QUALITY.md#benchmarks-020) |
+| `dots-scribe` | `docs/dots-scribe/benchmarks.json` | 10 s clip in 4.24 s (2.4x real time), cold load 23.1 s, 65.0 GB peak; [details](docs/QUALITY.md#benchmarks-020) |
 
 ## Tests
 
