@@ -1,7 +1,7 @@
 {
   description = "vibevoice_asr: Microsoft VibeVoice-ASR on AMD GPUs (HIP), as a Gufo extension";
   # Default host for this release. The manifest lists the supported SDK range.
-  inputs.gufo.url = "github:gufo-org/gufo/c543aa5245a3a2a04f725e34dc98f5685c793cc0";
+  inputs.gufo.url = "github:gufo-org/gufo/3b440f2445c2901626220821dc0f0ebb7b6a52c1";
   inputs.nixpkgs.follows = "gufo/nixpkgs";
   nixConfig = {
     extra-substituters = [ "https://gufo.cachix.org" ];
@@ -73,11 +73,12 @@
             python3 - <<'PY'
             import json
             value = json.load(open("diagnose.json"))
-            assert value["extensionApiVersion"] == "0.3.114", value
+            assert value["extensionApiVersion"] == "0.3.138", value
             built = [e for e in value["builtExtensions"] if e["name"] == "vibevoice_asr"]
             assert len(built) == 1 and built[0]["source"].startswith("module:"), value
             providers = {p["id"]: p for p in value["providers"]}
-            assert providers["vibevoice-asr"]["available"], value
+            for provider in ("vibevoice-asr", "dots-scribe-mini", "dots-scribe"):
+                assert providers[provider]["available"], (provider, value)
             text = open("serve-asr-help.txt").read()
             for option in ("--vibevoice-noise-mode", "--vibevoice-noise-seed",
                            "--vibevoice-attention-mode", "--vibevoice-draft"):

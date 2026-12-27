@@ -1,39 +1,59 @@
 # vibevoice_asr
 
-Microsoft [VibeVoice-ASR](https://huggingface.co/microsoft/VibeVoice-ASR-HF) as a
-Gufo extension. It runs the original BF16 checkpoint natively on AMD GPUs
-through HIP. Both causal audio encoders, the Qwen2.5 decoder with AOTriton
-FlashAttention, and an optional exact DFlash2 draft run inside the Gufo
-process, without Python or Torch.
+Three speech-recognition models as one Gufo extension. They run natively on
+AMD GPUs through HIP, inside the Gufo process, without Python or Torch:
+
+- Microsoft [VibeVoice-ASR](https://huggingface.co/microsoft/VibeVoice-ASR-HF),
+  the original BF16 checkpoint, with both causal audio encoders, the Qwen2.5
+  decoder with AOTriton FlashAttention and an optional exact DFlash2 draft;
+- dots.scribe-mini (1.7B), built on the Qwen3-ASR-1.7B architecture;
+- dots.scribe (30B), the audio and text path of a Qwen3-Omni-MoE thinker. It
+  has no vision or audio output.
 
 | Provider | Model ID | Output |
 |---|---|---|
 | `vibevoice-asr` | `vibevoice-asr` | Timestamped utterances, anonymous speaker labels (`0`, `1`, ...), inline events such as `[Unintelligible Speech]`, and the raw model text |
+| `dots-scribe-mini` | `dots-scribe-mini` | Compact JSON segments with start and end times and speaker labels, and the raw model text |
+| `dots-scribe` | `dots-scribe` | The same output as `dots-scribe-mini`, from the larger model |
 
-One request transcribes one whole recording, up to an hour, in a single
-decoder context. Speaker labels are therefore consistent across the
+The two dots models are transcription and diarization models. Their prompt
+carries TM2S time markers: plain integer text tokens (`0`, `2`, `4`, ...)
+inside the run of `<|audio_pad|>` tokens, and the model answers with compact
+JSON segments.
+
+One VibeVoice request transcribes one whole recording, up to an hour, in a
+single decoder context. Speaker labels are therefore consistent across the
 recording. Gufo invents no times or speakers; every segment comes from the
 model.
 
 ## Gufo compatibility
 
-Version 0.1.5 declares extension API `>= 0.3.110`, so later 0.3 Gufo
-revisions accept it. The manifest sets no upper bound.
-The flake pins Gufo `c543aa5245a3a2a04f725e34dc98f5685c793cc0`
-(API 0.3.114). Use a Gufo build with HIP enabled.
+Version 0.2.0 declares extension API `>= 0.3.110`. That is a floor: the
+manifest sets no upper bound, so later 0.3 Gufo revisions accept it. Use a
+Gufo build with HIP enabled.
 
-The provider uses two changes that are merged in Gufo:
+The extension includes only public extension headers
+(`<gufo/ext/registry.hpp>`, `asr.hpp`, `audio.hpp`, `json.hpp`,
+`safetensors.hpp`, `platform/prefault.hpp`, `platform/mapped_file.hpp` and the
+generated constants). It includes nothing from `<gufo/ext/experimental/...>`
+or `<gufo/ext/families/...>` and links no `gufo::qwen_family`. The byte-level
+BPE tokenizer is the extension's own (`src/common/qwen_tokenizer.*`, derived
+from Gufo's, MIT), so a Gufo update cannot break the build through an
+experimental header.
+
+Gufo builds this release was checked against:
+
+| Gufo | Extension API | Built and installed | Provider available |
+|---|---|---|---|
+| v0.45.0 (`3b440f2445c2901626220821dc0f0ebb7b6a52c1`) | 0.3.138 | TODO-RESULTS | TODO-RESULTS |
+| main `80fa31892f3c` | 0.3.147 | TODO-RESULTS | TODO-RESULTS |
+
+The VibeVoice provider uses two changes that are merged in Gufo:
 
 - gufo-org/gufo#1869: timed, speaker-attributed transcription results, and
   provider limits on duration and tokens;
 - gufo-org/gufo#1870: the provider input sample rate, so the server delivers
   uploads and realtime audio at the model's 24 kHz.
-
-The tokenizer comes from Gufo's experimental Qwen family header
-(`<gufo/ext/families/qwen/text/tokenizer.hpp>`, `gufo::qwen_family`). That
-header is outside the extension API's compatibility promise, so a Gufo update
-can still break the build. A later release then fixes it. Rebuild and run the tests
-after upgrading.
 
 ## Install
 
@@ -57,6 +77,10 @@ come from elsewhere, provided it has the same files.
 It prints the draft's path. Gufo resolves only `--model` from a model ID, so
 pass the draft's path yourself.
 
+`gufo model install dots-scribe-mini` (about 4.4 GB) and
+`gufo model install dots-scribe` (about 61 GB, 13 BF16 shards) fetch the dots
+checkpoints pinned in `models.lock.json`; they have no draft.
+
 With Nix, `nix build .#default` builds the pinned Gufo with this extension
 loaded as a module. `nix build .#modules` builds just the module store.
 `nix flake check` builds both and confirms, without a GPU, that the module
@@ -69,8 +93,7 @@ without HIP, its target is skipped and the provider is not available.
 
 - **Gufo SDK** with extension API 0.3.110 or later.
   Configure stops with a message naming the missing target unless the SDK
-  exports `hip::host`, `roc::hipblas`, `roc::hipblaslt` and
-  `gufo::qwen_family`.
+  exports `hip::host`, `roc::hipblas` and `roc::hipblaslt`.
 - **The same compilers and ROCm** that built your Gufo: the HIP runtime,
   hipBLAS and hipBLASLt.
 - **AOTriton 0.14.50 with gfx115x attention images**, found as the pkg-config
@@ -96,7 +119,18 @@ when explicitly selected with `--vibevoice-draft`. See [third-party notices](THI
 
 ## Run
 
-This is the configuration measured in `docs/QUALITY.md`:
+The three models share the `asr` service and are told apart by the checkpoint
+given to `--model`. For the dots models:
+
+```sh
+gufo serve --port 8080 asr --model dots-scribe-mini --context 16384
+gufo serve --port 8080 asr --model dots-scribe --context 16384
+```
+
+(TODO-RESULTS: confirm these options against the measured run. The
+benchmark configurations use `--context 16384`.)
+
+The VibeVoice configuration measured in `docs/QUALITY.md`:
 
 ```sh
 gufo serve --port 8080 asr --model vibevoice-asr --context 73728 \
@@ -184,7 +218,8 @@ everything the model wrote.
 
 ## Quality
 
-0.1.2, served by Gufo `e7b6c36e` on a Strix Halo GPU (`docs/QUALITY.md`):
+VibeVoice-ASR 0.1.2, served by Gufo `e7b6c36e` on a Strix Halo GPU
+(`docs/QUALITY.md`):
 
 - **AMI ES2004a whole:** 28.61% DER without a collar, 18.30% with ±250 ms,
   and 20.58% cpWER.
@@ -193,6 +228,21 @@ everything the model wrote.
 The responses equal those recorded with this provider's earlier builds, with
 and without the draft, field for field. Every number traces to
 `docs/artifacts/`.
+
+dots.scribe-mini and dots.scribe, 0.2.0, served by Gufo v0.45.0: accuracy
+numbers are TODO-RESULTS (see `docs/QUALITY.md`).
+
+## Benchmarks
+
+Each model has a `bench.json` for Gufo's `model-bench` (suites
+`single-request`, `multi-request` with 1, 2, 4 and 8 concurrent requests,
+`loading` and `memory`) in `docs/<model>/`:
+
+| Model | Config | Results |
+|---|---|---|
+| `vibevoice-asr` | `docs/vibevoice-asr/bench.json` | TODO-RESULTS |
+| `dots-scribe-mini` | `docs/dots-scribe-mini/bench.json` | TODO-RESULTS |
+| `dots-scribe` | `docs/dots-scribe/bench.json` | TODO-RESULTS |
 
 ## Tests
 

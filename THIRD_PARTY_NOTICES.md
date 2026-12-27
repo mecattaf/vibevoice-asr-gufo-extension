@@ -12,11 +12,22 @@ dependency on private Gufo host headers, Torch or a Python runtime.
 | ROCm AOTriton | MIT | `LICENSE.aotriton` | `nix/aotriton-*.patch` narrow AOTriton's own build; the library is built separately and linked, not bundled |
 | vibevoice.c, `dflash2` branch (Ar4ikov/vibevoice.c, `998aafe6cfb4b6960ef1ae66af347eae54d946d4`) | MIT | `LICENSE.vibevoice_c` | The DFlash2 proposal graph and cache contract in `src/vibevoice/hip/dflash*`; the CUDA/FP16 runtime is not used |
 | Microsoft VibeVoice | MIT | `LICENSE.vibevoice` | `tests/vibevoice/fixtures/config.json` and `generation_config.json`, byte copies from microsoft/VibeVoice-ASR-HF; `tests/vibevoice/fixtures/PROVENANCE.json` names each copy's revision and SHA-256 |
+| Gufo v0.45.0 (`3b440f2445c2901626220821dc0f0ebb7b6a52c1`), `src/families/qwen/text/tokenizer.*` | MIT | `LICENSE.gufo` | `src/common/qwen_tokenizer.*`, the byte-level BPE tokenizer for VibeVoice-ASR and dots.scribe, trimmed to the tokenizer.json pipeline those checkpoints ship |
+| dots.scribe (studio-dots-ai/dots.scribe, `3caf5215cbf91f8b043c8113f6cac84de777b13b`) | Apache-2.0 | `LICENSE.dots` | The prompt wording, TM2S time markers, repetition guard, compact-JSON schema and transcript checks that `src/dots/{prompt,selector,transcript}.*` follow |
+| nemoramo/speech.cpp 0.20.0 (`a25de98e03b7a4e26e3b46c58c22d773dc350401`), `src/families/qwen3-asr` | MIT | `LICENSE.speech_cpp` | The Mini (Qwen3-ASR) TM2S marker rule and prompt order that `src/dots/prompt.*` follow |
+| mecattaf/hy-memory-gufo-extension (`2151c4b821497e2704c050d8c0ae3889dba348bf`), `src/hymemory` | Apache-2.0 | `LICENSE.hymemory` | The structure of the native BF16 QK-norm dense and MoE decoder that `src/dots/hip/text_decoder.cpp` follows |
 
 ## Model weights
 
 None are bundled, and the build downloads none. `gufo model install
-vibevoice-asr` fetches them from the revisions pinned in `models.lock.json`:
+vibevoice-asr`, `dots-scribe-mini` or `dots-scribe` fetches them from the
+revisions pinned in `models.lock.json`:
+
+- **dots-studio/dots.scribe-mini** at
+  `425a46947aa727bf9234daed0e4b4e8b45267dbf` and **dots-studio/dots.scribe**
+  at `da006c31b7914f22cf35cc889d3ecd4ef5b40ca3`: Apache-2.0 according to their
+  model cards and the LICENSE files in each repository (fine-tunes of
+  Qwen3-ASR-1.7B and of the Qwen3-Omni-MoE thinker).
 
 - **microsoft/VibeVoice-ASR-HF** at `f22241c2062b3b25272bf117397e03d73381037a`:
   MIT according to its model card; the repository has no LICENSE file.

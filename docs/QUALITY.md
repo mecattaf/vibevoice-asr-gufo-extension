@@ -4,6 +4,49 @@ Every number on this page comes from a JSON file in `docs/artifacts/`. Host
 paths in those files are replaced with `<bench>`, `<models>`, `<nix-store>`,
 `<user-profile>` and `<host>`. Nothing else is changed.
 
+## Three models
+
+This extension serves three models. Everything below this section was
+measured on VibeVoice-ASR (`vibevoice-asr`) with extension 0.1.x. Results for
+the other two, and for 0.2.0, are not in yet: every `TODO-RESULTS` below is
+an empty slot, not a number.
+
+| Model | Architecture | Weights | Accuracy | Speed and memory |
+|---|---|---|---|---|
+| `vibevoice-asr` | Qwen2.5 decoder, two causal audio encoders | `microsoft/VibeVoice-ASR-HF` `f22241c2`, BF16 | below (0.1.2) | TODO-RESULTS |
+| `dots-scribe-mini` | Qwen3-ASR-1.7B | `dots-studio/dots.scribe-mini` `425a4694`, BF16 | TODO-RESULTS | TODO-RESULTS |
+| `dots-scribe` | Qwen3-Omni-MoE thinker, audio and text only | `dots-studio/dots.scribe` `da006c31`, BF16 | TODO-RESULTS | TODO-RESULTS |
+
+Host and Gufo for the 0.2.0 runs: Gufo v0.45.0 (`3b440f2445c2901626220821dc0f0ebb7b6a52c1`,
+extension API 0.3.138), one AMD Radeon 8060S (Strix Halo, gfx1151). The
+manifest declares extension API `>= 0.3.110` only, with no upper bound, and the
+sources include no experimental or family header and link no
+`gufo::qwen_family`.
+
+### Benchmarks (0.2.0)
+
+Source: `docs/<model>/benchmarks.json`, measured with Gufo's `model-bench` from
+the `bench.json` beside it. Counts: 3 timed requests after 1 warm-up for the
+single-request suite, 1 timed burst after 1 warm-up at each of 1, 2, 4 and 8
+concurrent requests, and 1 cold load for the loading suite. The clip is the 10 s
+English fixture of Gufo's tests. With one sample the standard deviation is not
+reported.
+
+| Model | Cold load | Request, 10 s clip | Real-time speed | Peak device memory |
+|---|---|---|---|---|
+| `vibevoice-asr` (with draft) | TODO-RESULTS | TODO-RESULTS | TODO-RESULTS | TODO-RESULTS |
+| `dots-scribe-mini` | TODO-RESULTS | TODO-RESULTS | TODO-RESULTS | TODO-RESULTS |
+| `dots-scribe` | TODO-RESULTS | TODO-RESULTS | TODO-RESULTS | TODO-RESULTS |
+
+### dots models: transcription and diarization (0.2.0)
+
+Fixtures, scorers and scoring rules are those of the sections below.
+
+| Model | DER (zero / ±250 ms) | cpWER | Whole-recording time |
+|---|---|---|---|
+| `dots-scribe-mini` (ES2004a, 1,049 s) | TODO-RESULTS | TODO-RESULTS | TODO-RESULTS |
+| `dots-scribe` (ES2004a, 1,049 s) | TODO-RESULTS | TODO-RESULTS | TODO-RESULTS |
+
 ## What was measured, and with which version
 
 | Results | Code | Gufo |

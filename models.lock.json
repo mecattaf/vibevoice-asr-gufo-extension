@@ -126,6 +126,238 @@
           }
         ]
       }
+    },
+    "dots-scribe-mini": {
+      "weights": {
+        "source": {
+          "hf": "dots-studio/dots.scribe-mini",
+          "revision": "425a46947aa727bf9234daed0e4b4e8b45267dbf"
+        },
+        "include": [
+          "*.safetensors",
+          "model.safetensors.index.json",
+          "config.json",
+          "generation_config.json",
+          "preprocessor_config.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "merges.txt",
+          "vocab.json",
+          "chat_template.json",
+          "LICENSE*",
+          "ATTRIBUTION*",
+          "README.md"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "ATTRIBUTION.md",
+            "size": 898,
+            "sha256": "3be7d775fb28d397e2a28042c5930e30565f9d36ae3f9ec2b0714b30b7d8e8f0"
+          },
+          {
+            "path": "LICENSE",
+            "size": 11358,
+            "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+          },
+          {
+            "path": "README.md",
+            "size": 9018,
+            "sha256": "1665c5b7bed7f15aa162a4d5d7b4955d26ab3ed87cdd6e4527411a3770ab02f8"
+          },
+          {
+            "path": "chat_template.json",
+            "size": 1161,
+            "sha256": "75a8cfca24f00de72d796fbfed6858fc9614ef3dabd8696684cc3bc03a9c58ff"
+          },
+          {
+            "path": "config.json",
+            "size": 4398,
+            "sha256": "e181d09fa76bfca869ac24873a8f6b36ec2a7b99c0bee0a1f05090a43c2254d5"
+          },
+          {
+            "path": "generation_config.json",
+            "size": 165,
+            "sha256": "318a0f5e191386e628da5d0c33a4087dab64e7f34131f91dffdaea1e9964a1e6"
+          },
+          {
+            "path": "merges.txt",
+            "size": 1671853,
+            "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+          },
+          {
+            "path": "model.safetensors",
+            "size": 4698521600,
+            "sha256": "519dff27b7201d603511f6ff4b0147b9ada6efac99f99fed66ba0f10db73cb82"
+          },
+          {
+            "path": "preprocessor_config.json",
+            "size": 330,
+            "sha256": "45e120a4eda2c20c5d7f2ea9354e63536bf35e27aa573fb7cdf78017b378770d"
+          },
+          {
+            "path": "tokenizer.json",
+            "size": 11429653,
+            "sha256": "fe1fad59be22a41ee293363fcf95fdedbc7c93f3b49270b1d2e18bd1399a7a05"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "size": 12487,
+            "sha256": "4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c"
+          },
+          {
+            "path": "vocab.json",
+            "size": 2776833,
+            "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        ]
+      }
+    },
+    "dots-scribe": {
+      "weights": {
+        "source": {
+          "hf": "dots-studio/dots.scribe",
+          "revision": "da006c31b7914f22cf35cc889d3ecd4ef5b40ca3"
+        },
+        "include": [
+          "*.safetensors",
+          "model.safetensors.index.json",
+          "config.json",
+          "generation_config.json",
+          "preprocessor_config.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "merges.txt",
+          "vocab.json",
+          "chat_template.json",
+          "LICENSE*",
+          "ATTRIBUTION*",
+          "README.md"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "LICENSE",
+            "size": 11343,
+            "sha256": "8d5eb5f806d01e8f5ea2c5a52f7d68ebc54b196b1cfbe1cd5dfa4b94e482a9c6"
+          },
+          {
+            "path": "README.md",
+            "size": 17443,
+            "sha256": "92a2296a7c52cb82783059a2dd91ae1a1072866dbe9b19e07d659f67053cc4b4"
+          },
+          {
+            "path": "chat_template.json",
+            "size": 6772,
+            "sha256": "90c1b81f29e41b7642b0cc02c877a10c8bf6751a8d8fa1d16ac9a718cf1c3d86"
+          },
+          {
+            "path": "config.json",
+            "size": 8438,
+            "sha256": "2d706208e454fb60c86e6b9f26938f7b3ac7e9b7b992d8afaecb67118bc05380"
+          },
+          {
+            "path": "generation_config.json",
+            "size": 146,
+            "sha256": "7fa40989be8e43c078907810c41c25d33747523afce3d5a34d5850f930c886cb"
+          },
+          {
+            "path": "merges.txt",
+            "size": 1671839,
+            "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+          },
+          {
+            "path": "model-00001-of-00013.safetensors",
+            "size": 5153760064,
+            "sha256": "43fc72b2fccf2bb35766754ae06831220b8aed044c248e40d134c6c65058c8fc"
+          },
+          {
+            "path": "model-00002-of-00013.safetensors",
+            "size": 5151902976,
+            "sha256": "9ca17f7174cb7bc3875e0d7fd357deba6564c17fe3e959c6cad474aff7bff200"
+          },
+          {
+            "path": "model-00003-of-00013.safetensors",
+            "size": 5151902944,
+            "sha256": "72c310a4614bd948e7801f1841c3ae0c46f181eada4df109d4d229d43c43250f"
+          },
+          {
+            "path": "model-00004-of-00013.safetensors",
+            "size": 5151902536,
+            "sha256": "d13f952bb9a1fc9844d9ad8a16487b6b2c2ed56900289b2b9cdec1b321c03149"
+          },
+          {
+            "path": "model-00005-of-00013.safetensors",
+            "size": 5151902936,
+            "sha256": "b9eb5506dbbb69dec6b9fbf137d0fc587182ef64f0b3c10251911f3dbc936c33"
+          },
+          {
+            "path": "model-00006-of-00013.safetensors",
+            "size": 5151902928,
+            "sha256": "a64f027639ffb92b3d77290313bb0dac5e0486d8dd54b27051c65dfce16a7131"
+          },
+          {
+            "path": "model-00007-of-00013.safetensors",
+            "size": 5151902536,
+            "sha256": "133950ee90dd3a3009bdaa46d2057f302218dabdc66df99967386b9a2852eefd"
+          },
+          {
+            "path": "model-00008-of-00013.safetensors",
+            "size": 5152435448,
+            "sha256": "9487ce85a1a9fac5e9f767bdcfd2c882826049e876d8a57540565ebab7df9031"
+          },
+          {
+            "path": "model-00009-of-00013.safetensors",
+            "size": 5151902584,
+            "sha256": "4eadb05645d5e32ec24ac16460fa2579f0cc70c64fc0422e76859c088f097a7b"
+          },
+          {
+            "path": "model-00010-of-00013.safetensors",
+            "size": 5151902960,
+            "sha256": "77193e80dac5133253f6f4390b8504e778349182ae73cf9c567d1a67c80bbb95"
+          },
+          {
+            "path": "model-00011-of-00013.safetensors",
+            "size": 5151902760,
+            "sha256": "93fc4aff414ca44a42d18975657767f7a7382e62534184c71b736148eba49f87"
+          },
+          {
+            "path": "model-00012-of-00013.safetensors",
+            "size": 5151901304,
+            "sha256": "d6c240420cc3f6beba12f4992fa7be8953aa0ee5321ef911fea5acbda65f9bdf"
+          },
+          {
+            "path": "model-00013-of-00013.safetensors",
+            "size": 1615776960,
+            "sha256": "a3423bb3675d67b101763d1542bd54e5e2227aeba2f450f949ea7f71fc6685af"
+          },
+          {
+            "path": "model.safetensors.index.json",
+            "size": 1928754,
+            "sha256": "192636481e0a633228d9e0a5fe74bbdd083576781024d670fd6da9a33bc9ef8f"
+          },
+          {
+            "path": "preprocessor_config.json",
+            "size": 603,
+            "sha256": "b10e27fd4542cf89ec7145942b87f3e65408d4e9f9d031a29acdd293c15fb3fc"
+          },
+          {
+            "path": "tokenizer.json",
+            "size": 11424262,
+            "sha256": "a7d41145c408f3062e824f965be1c29854cd809e111cdf8170aa8b0bcd5d1fab"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "size": 7344,
+            "sha256": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670"
+          },
+          {
+            "path": "vocab.json",
+            "size": 2776833,
+            "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        ]
+      }
     }
   }
 }

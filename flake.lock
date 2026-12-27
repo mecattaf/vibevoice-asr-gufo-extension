@@ -3,6 +3,7 @@
     "audio-cpp": {
       "inputs": {
         "nixpkgs": [
+          "gufo",
           "nixpkgs"
         ]
       },
@@ -23,6 +24,7 @@
     "donnerkeule": {
       "inputs": {
         "nixpkgs": [
+          "gufo",
           "nixpkgs"
         ]
       },
@@ -49,17 +51,17 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797582104,
-        "narHash": "sha256-gZqMnAXfJSetzi4pKG4c/u/Xsa/3eTrTqNeREZwEhqw=",
+        "lastModified": 1798139412,
+        "narHash": "sha256-6oejFKYvX9XdrKUeuSqmnrA6KvQ7hHx/GuC5jHHpazw=",
         "owner": "gufo-org",
         "repo": "gufo",
-        "rev": "c543aa5245a3a2a04f725e34dc98f5685c793cc0",
+        "rev": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
         "type": "github"
       },
       "original": {
         "owner": "gufo-org",
         "repo": "gufo",
-        "rev": "c543aa5245a3a2a04f725e34dc98f5685c793cc0",
+        "rev": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
         "type": "github"
       }
     },
@@ -107,6 +109,7 @@
     "rust-overlay": {
       "inputs": {
         "nixpkgs": [
+          "gufo",
           "nixpkgs"
         ]
       },

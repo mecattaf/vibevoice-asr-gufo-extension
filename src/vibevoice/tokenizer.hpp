@@ -1,7 +1,7 @@
 #pragma once
-#include <gufo/ext/families/qwen/text/tokenizer.hpp>
-#include <set>
+#include <memory>
 
+#include "../common/qwen_tokenizer.hpp"
 #include "model_files.hpp"
 namespace gufo::models::vibevoice {
 class Tokenizer {
@@ -15,7 +15,6 @@ public:
                      bool skip_special) const;
 
 private:
-  std::unique_ptr<gufo::tokenization::QwenTokenizer> impl_;
-  std::set<std::uint32_t> special_;
+  std::unique_ptr<common::QwenTokenizer> impl_;
 };
 }  // namespace gufo::models::vibevoice
