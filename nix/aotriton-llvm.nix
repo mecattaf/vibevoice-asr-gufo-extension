@@ -11,6 +11,13 @@ stdenv.mkDerivation {
     repo = "llvm-project";
     rev = "4611156032e1ebac68b2b8f6107b1475a7c60800";
     hash = "sha256-Pe9HJInZ7EEqFrsgwTiyBbrBDdz/6QlZ0Phspobxpfo=";
+    # GitHub fills this file in when it makes the archive, and the length of
+    # the abbreviated commit in it varies between downloads. Write the form
+    # the hash was taken from.
+    postFetch = ''
+      sed -i 's/^describe-name: .*/describe-name: llvmorg-23-init-17349-g4611156032e1eb/' \
+        $out/clang/bindings/python/.git_archival.txt
+    '';
   };
   sourceRoot = "source/llvm";
   nativeBuildInputs = [ cmake ninja python313 ];
