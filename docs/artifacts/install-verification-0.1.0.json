@@ -5,7 +5,7 @@
   "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
   "date": "2026-12-10",
   "gufo": {
-    "source": "mecattaf/gufo asr-native-input-rate: gufo-org/gufo#1869 plus the input sample rate PR (unreleased), Nix #sdk",
+    "source": "gufo-org/gufo at the commit below: gufo-org/gufo#1869 plus the input sample rate change later merged as gufo-org/gufo#1870 (both unreleased then), Nix #sdk",
     "commit": "0bbffa48a26574c6dda931136a2190b6080b04b3",
     "extension_api": "0.3.84"
   },

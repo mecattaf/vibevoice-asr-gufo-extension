@@ -142,8 +142,8 @@ source change; local untracked files alter the tree digest too.
 | 0.1.4 | gufo-org/gufo main at `e9410e0c` | 0.3.117 | See the 0.1.4 release notes for request recovery and AMI results |
 | 0.1.3 | gufo-org/gufo main at `c543aa52` | 0.3.114 | See the request recovery checks in the 0.1.3 release notes |
 | 0.1.2 | gufo-org/gufo main at `e7b6c36e` | 0.3.110 | yes, `artifacts/release-gpu-check.json` |
-| 0.1.1 | `mecattaf/gufo` at `9c870733`, before #1869 and #1870 merged | 0.3.97 | none |
-| 0.1.0 | `mecattaf/gufo` at `0bbffa48`, before #1869 and #1870 merged | 0.3.84 | none |
+| 0.1.1 | gufo-org/gufo commit `9c870733`, before #1869 and #1870 merged | 0.3.97 | none |
+| 0.1.0 | gufo-org/gufo commit `0bbffa48`, before #1869 and #1870 merged | 0.3.84 | none |
 
 0.1.0 and 0.1.1 were never listed in the registry and are not supported.
 
