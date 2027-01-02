@@ -62,7 +62,8 @@
         inherit default modules aotriton;
       };
       # Loads the module and lists the provider without a GPU: the build
-      # sandbox has no /dev/kfd, and nothing here runs inference.
+      # sandbox has no /dev/kfd, and nothing here runs inference. It names no
+      # Gufo version: "available" means Gufo accepted the manifest's API floor.
       checks.${system}.module-loads =
         pkgs.runCommand "vibevoice-asr-module-loads"
           { nativeBuildInputs = [ pkgs.python3 ]; }
@@ -73,7 +74,6 @@
             python3 - <<'PY'
             import json
             value = json.load(open("diagnose.json"))
-            assert value["extensionApiVersion"] == "0.3.138", value
             built = [e for e in value["builtExtensions"] if e["name"] == "vibevoice_asr"]
             assert len(built) == 1 and built[0]["source"].startswith("module:"), value
             providers = {p["id"]: p for p in value["providers"]}
